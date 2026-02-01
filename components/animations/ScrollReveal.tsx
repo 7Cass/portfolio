@@ -1,7 +1,7 @@
 "use client"
 
-import { motion, useInView, useAnimation, Variants } from "framer-motion"
-import { useEffect, useRef } from "react"
+import { motion, Variants } from "framer-motion"
+import { useRef } from "react"
 import { cn } from "@/lib/utils"
 
 interface ScrollRevealProps {
@@ -24,16 +24,6 @@ export function ScrollReveal({
   once = true,
 }: ScrollRevealProps) {
   const ref = useRef(null)
-  const isInView = useInView(ref, { once, amount: threshold })
-  const controls = useAnimation()
-
-  useEffect(() => {
-    if (isInView) {
-      controls.start("visible")
-    } else if (!once) {
-      controls.start("hidden")
-    }
-  }, [isInView, controls, once])
 
   const getVariants = (): Variants => {
     const ease = [0.25, 0.4, 0.25, 1] as const
@@ -71,7 +61,8 @@ export function ScrollReveal({
     <motion.div
       ref={ref}
       initial="hidden"
-      animate={controls}
+      whileInView="visible"
+      viewport={{ once: once, amount: threshold }}
       variants={getVariants()}
       className={cn("", className)}
     >

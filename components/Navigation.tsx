@@ -21,7 +21,8 @@ export function Navigation() {
   }, [])
 
   const navItems = [
-    { label: "Sobre", href: "#about" },
+    { label: "Serviços", href: "#services" },
+    { label: "Trajetória", href: "#experience" },
     { label: "Projetos", href: "#projects" },
     { label: "Contato", href: "#contact" },
   ]
@@ -64,15 +65,15 @@ export function Navigation() {
           </motion.a>
 
           {/* Navigation Links */}
-          <motion.ul layout="position" className="flex items-center gap-6 md:gap-8">
+          <motion.ul layout="position" className="hidden lg:flex items-center gap-7">
             {navItems.map((item, index) => (
               <li key={item.label}>
                 <motion.a
                   href={item.href}
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...navTransition, delay: index * 0.1 + 0.2 }}
-                  className="relative group text-sm text-secondary hover:text-primary transition-colors px-2 md:px-3"
+                  transition={{ ...navTransition, delay: index * 0.08 + 0.2 }}
+                  className="relative group text-sm text-secondary hover:text-primary transition-colors px-2"
                 >
                   {item.label}
                   <motion.span
@@ -86,12 +87,29 @@ export function Navigation() {
             ))}
           </motion.ul>
 
+          {/* Mobile Navigation - simplified */}
+          <motion.ul layout="position" className="flex lg:hidden items-center gap-4 md:gap-6">
+            {navItems.slice(0, 3).map((item, index) => (
+              <li key={item.label}>
+                <motion.a
+                  href={item.href}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...navTransition, delay: index * 0.08 + 0.2 }}
+                  className="relative group text-xs md:text-sm text-secondary hover:text-primary transition-colors px-1 md:px-2"
+                >
+                  {item.label}
+                </motion.a>
+              </li>
+            ))}
+          </motion.ul>
+
           {/* Right side actions */}
           <motion.div layout="position" className="flex items-center gap-4">
             <ThemeToggle />
 
             <motion.a
-              href="mailto:hello@example.com"
+              href="mailto:jaaopbr@gmail.com"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...navTransition, delay: 0.5 }}
