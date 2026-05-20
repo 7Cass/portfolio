@@ -86,7 +86,7 @@ export function Experience() {
         {/* Timeline */}
         <div className="relative">
           {/* Vertical line */}
-          <div className="absolute left-0 md:left-8 top-0 bottom-0 w-px bg-border" />
+          <div className="absolute left-0 md:left-12 top-0 bottom-0 w-px bg-border" />
 
           {/* Experience items */}
           <div className="space-y-12 md:space-y-16">
@@ -95,11 +95,11 @@ export function Experience() {
                 <motion.div
                   className="group relative pl-8 md:pl-20 p-6 rounded-2xl border border-transparent"
                   whileHover={{
-                    borderColor: "rgb(99 102 241 / 0.2)",
-                    backgroundColor: "rgba(var(--card) / 0.8)",
-                    boxShadow: "0 10px 40px -10px rgba(var(--foreground) / 0.1)",
-                    y: -4,
-                    backdropFilter: "blur(8px)",
+                    // borderColor: "rgba(var(--accent) / 0.5)",
+                    // backgroundColor: "rgba(var(--card) / 0.8)",
+                    // boxShadow: "0 10px 40px -10px rgba(var(--foreground) / 0.1)",
+                    x: 10
+                    // backdropFilter: "blur(8px)",
                   }}
                   transition={{ duration: 0.2, ease: [0.25, 0.4, 0.25, 1] }}
                 >
