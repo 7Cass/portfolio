@@ -1,106 +1,395 @@
 @import "tailwindcss";
 
 @theme {
-  /* Primary - Violet */
-  --color-primary: #8b5cf6;
-  --color-primary-foreground: #ffffff;
-  --color-primary-light: #7c3aed;
-  --color-primary-dark: #a78bfa;
+  /* ============================================================
+     TOKENS SEMANTICOS
+     Escuro e o padrao; .light sobrescreve mais abaixo.
+     Cada token tem um contrato de contraste, validado por
+     `npm run check:contrast`. Nao mude valor sem rodar o script.
+     ============================================================ */
 
-  /* Secondary - Slate */
-  --color-secondary: #475569;
-  --color-secondary-foreground: #f8fafc;
-  --color-secondary-light: #64748b;
+  /* --- Superficies ---
+     Sao DUAS, e todo token de texto e traco e validado contra as duas.
+     A laje rebaixada da Trajetoria e a superficie mais dificil do site: la
+     o fundo sobe e o piso de contraste cai junto. Medir so contra --color-bg
+     escondia isso — o label mono da Trajetoria estava em 4.28:1. */
+  /* Preto-violeta, nao preto neutro. O fundo carrega um traco do destaque,
+     porque uma pagina de texto em preto puro fica dura. A diferenca e de
+     dois pontos de luminancia e ninguem consegue nomear — mas o violeta
+     assenta nela como parte do mesmo material, e nao como cor pousada
+     sobre cinza. */
+  --color-bg: #05060f;
+  --color-surface: #0d0f1a;
+  /* Seccao rebaixada. Contrato: >= 1.25:1 vs bg. Abaixo disso nao ha laje,
+     so uma diferenca que ninguem ve — e a Trajetoria perde o proprio chao. */
+  --color-sunken: #1b2138;
 
-  /* Accent - Indigo */
-  --color-accent: #6366f1;
-  --color-accent-foreground: #ffffff;
-  --color-accent-light: #818cf8;
+  /* --- Tracos --- */
+  /* Divisoria sutil. Contrato: >= 1.9:1 vs bg, >= 1.65:1 vs sunken.
+     E o traco que separa tudo: o filete sob o paragrafo do hero, o trilho
+     apagado da Trajetoria, a regua do rodape. A 1.65 sobre o fundo ele
+     virava papa e a pagina perdia a propria estrutura. */
+  --color-line: #454951;
+  /* Borda de controle (botao, chip). Contrato: >= 3:1 nas duas superficies. */
+  --color-line-strong: #696f7a;
 
-  /* Neutral */
-  --color-background: #fafafe;
-  --color-foreground: #0f172a;
+  /* --- Texto --- */
+  /* Contrato: >= 12:1 vs bg, >= 11:1 vs sunken. */
+  --color-fg: #f2f3f5;
+  /* Corpo. Contrato: >= 6:1 vs bg, >= 5:1 vs sunken. */
+  --color-fg-muted: #91969f;
+  /* Label mono pequeno. Contrato: >= 4.5:1 nas duas superficies. */
+  --color-fg-faint: #878d97;
 
-  /* Muted */
-  --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
+  /* --- Destaque: violeta eletrico ---
+     UMA cor de destaque no site inteiro, e ela e marca-texto: existe para
+     ser vista, nao para acompanhar. O matiz e 246 (HSL) / 279 (OKLCH) —
+     azul-violeta, nao azul-ceu e nao roxo. A chroma em OKLCH e 0.238: e
+     quase o maximo que a restricao de contraste permite, e e de proposito.
+     Uma cor "de interface" mais lavada nao marca nada.
 
-  /* Surface */
-  --color-card: #ffffff;
-  --color-card-hover: #fafafe;
+     Todo destaque do site mora neste matiz. A unica coisa que muda entre os
+     papeis e a luminancia, porque texto sobre fundo escuro precisa ser claro
+     e texto sobre papel precisa ser escuro — e a unica restricao que a cor
+     nao negocia. */
+  --color-accent: #5341e8;
+  /* Texto sobre o preenchimento. Contrato: >= 6:1 vs accent.
+     Branco puro, nao tinta: luminancia media nao da 9:1 com nada, e a cor
+     certa e de luminancia media por definicao. 6.38:1 fica acima de AA para
+     qualquer tamanho e de AAA para texto grande, e o rotulo do botao e o
+     unico texto que assenta aqui. */
+  --color-accent-ink: #ffffff;
+  /* Destaque como texto. Contrato: >= 4.5:1 nas duas superficies. */
+  --color-accent-text: #968fff;
+  /* Destaque como traco/ponto. Contrato: >= 3:1 nas duas superficies. */
+  --color-accent-line: #968fff;
 
-  /* Borders */
-  --color-border: #e2e8f0;
-  --color-border-light: #f1f5f9;
+  /* Realce .emph: no escuro e texto violeta sem fundo, no claro e branco
+     sobre marca violeta. Mesma marcacao, dois tratamentos. */
+  --color-emph-fg: #968fff;
+  --color-emph-bg: transparent;
 
-  /* Semantic */
-  --color-success: #22c55e;
-  --color-warning: #eab308;
-  --color-error: #ef4444;
-  --color-info: #3b82f6;
+  /* --- Tipografia --- */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
-  /* Radius */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --radius-full: 9999px;
+  --text-display: clamp(2.6rem, 9.2vw, 8.5rem);
+  --text-h2: clamp(2.1rem, 4.6vw, 3.9rem);
+  --text-h3: clamp(1.4rem, 2.4vw, 2.1rem);
+  --text-lead: clamp(1.05rem, 1.7vw, 1.375rem);
+  /* Label mono: um degrau abaixo de text-xs, para o traco de marca. */
+  --text-micro: 0.6875rem;
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Controle manual via classe .dark */
-.dark {
-  --color-primary: #8b5cf6;
-  --color-primary-foreground: #ffffff;
-  --color-primary-light: #a78bfa;
-  --color-primary-dark: #7c3aed;
+/* Lidos por JS pelas duas cenas 3D (getComputedStyle), nao viram utilitario.
+   --field-* e a superficie do hero: o ladrilho parado e o ladrilho na crista
+   da onda. --lens-* e o reticulado que so aparece dentro do furo do cursor:
+   como ele e traco de 1px visto por um recorte pequeno, precisa de mais peso
+   que a superficie para nao virar poeira.
 
-  --color-secondary: #94a3b8;
-  --color-secondary-foreground: #0f172a;
-  --color-secondary-light: #cbd5e1;
+   Estes sao a COR DE ENTRADA do shader, nao o que chega na tela: o ladrilho
+   parado sai com ~0.14 de alfa e so a crista chega inteira. Medir o token
+   contra o fundo diz pouco; o piso no script e apenas sanidade. Mexeu aqui,
+   confira com screenshot — nos DOIS temas. */
+:root {
+  /* O ladrilho em repouso. Quase invisivel na tela por causa do alfa, mas a
+     cor precisa ser saturada: e ela que da o matiz do campo inteiro quando
+     mil ladrilhos somam. */
+  --field-base: #4c46c8;
+  /* O ladrilho na crista. No escuro a crista e LUZ — quase branca, e o
+     material soma (blending aditivo), entao o que se ve e o brilho. */
+  --field-accent: #cfd0ff;
+  /* O halo que segue o ponteiro, usado em CSS com alfa. So no escuro. */
+  --field-glow: #251f78;
+  /* Quanto da nevoa de ambiente entra na secao. E um token porque o valor
+     nao e o mesmo nos dois temas: no escuro ela e o unico ponto de luz
+     antes do primeiro gesto; sobre papel, a mesma forca vira uma mancha
+     lavanda que le como gradiente de CSS. */
+  --field-veil: 62%;
+  --field-veil-soft: 30%;
 
-  --color-accent: #818cf8;
-  --color-accent-foreground: #0f172a;
-  --color-accent-light: #a5b4fc;
-
-  --color-background: #0f172a;
-  --color-foreground: #f8fafc;
-
-  --color-muted: #1e293b;
-  --color-muted-foreground: #94a3b8;
-
-  --color-card: #1e293b;
-  --color-card-hover: #334155;
-
-  --color-border: #334155;
-  --color-border-light: #475569;
+  --lens-base: #8a8fc4;
+  --lens-accent: #968fff;
 }
 
-/* Base */
+.light {
+  /* Papel, nao branco: #ffffff ao lado de um fundo quente lia como outra
+     temperatura e era parte do que deixava o tema duro. */
+  --color-bg: #f1f0ea;
+  --color-surface: #f8f7f2;
+  --color-sunken: #d8d5c4;
+
+  --color-line: #a5a398;
+  --color-line-strong: #78776e;
+
+  /* Tinta, nao preto. #0d0e0f dava 17.5:1 sobre papel — acima de qualquer
+     necessidade e a causa do brilho. 14.9:1 continua muito acima do piso
+     de 12 e le sem cansar. */
+  --color-fg: #1b1d19;
+  --color-fg-muted: #52544d;
+  --color-fg-faint: #5a5c54;
+
+  /* O preenchimento e o MESMO violeta do escuro — e o unico papel do
+     destaque que atravessa os dois temas sem mudar de valor. Sobre papel
+     quente ele le como um bloco frio e eletrico, que e o contraste que o
+     site quer. */
+  --color-accent: #5341e8;
+  --color-accent-ink: #ffffff;
+  /* Como texto sobre papel o violeta desce um degrau de luminancia. Nao e
+     outra cor: e o mesmo matiz na luminancia que o papel exige. */
+  --color-accent-text: #3f2fa8;
+  --color-accent-line: #5341e8;
+
+  --color-emph-fg: #ffffff;
+  --color-emph-bg: #5341e8;
+
+  /* No papel a leitura do campo inverte: a crista deixa de ser luz e vira
+     TINTA. O ladrilho parado e um cinza-violeta que mal se separa do papel,
+     e a onda pinta violeta cheio por cima — marca-texto passando na folha.
+     Por isso --field-accent e escuro aqui e quase branco no escuro: nao e
+     um ajuste de gosto, e o que mantem a mesma cena legivel nas duas
+     superficies. O blending aditivo nao existe neste tema, pelo mesmo
+     motivo: somar luz sobre papel branco nao produz nada. */
+  --field-base: #b9b8d4;
+  --field-accent: #4a3bd4;
+  --field-glow: #a9a2e8;
+  --field-veil: 22%;
+  --field-veil-soft: 10%;
+
+  --lens-base: #9a9ab8;
+  --lens-accent: #3f2fa8;
+}
+
+
+
+/* ============================================================
+   Base
+   ============================================================ */
 * {
   box-sizing: border-box;
 }
 
 html {
+  background: var(--color-bg);
   scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Smooth transitions */
-body *,
-body *::before,
-body *::after {
-  transition-property: background-color, border-color, color, fill, stroke, box-shadow, transform;
-  transition-timing-function: cubic-bezier(0.25, 0.4, 0.25, 1);
-  transition-duration: 200ms;
+/* Transicao apenas na troca de tema. Nunca incluir transform ou opacity:
+   o Framer Motion escreve os dois inline a cada frame e uma transition
+   do browser por cima trava a animacao. */
+body,
+header,
+section,
+footer,
+a,
+button,
+span,
+p,
+h1,
+h2,
+h3,
+li,
+hr,
+[data-themed] {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 320ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-line);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   Utilitarios
+   ============================================================ */
+
+/* Revelacao por mascara: o filho sobe de dentro de um recorte. */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Realce de marca. No escuro: texto azul. No claro: tinta sobre marca azul. */
+.emph {
+  color: var(--color-emph-fg);
+  position: relative;
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
+}
+
+/* A marca e uma camada ATRAS do texto, nao o background do inline.
+ *
+ * Como background ela era impintavel: o fundo de um inline cobre a caixa de
+ * conteudo inteira da fonte (ascendente + descendente), que num display e bem
+ * mais alta que as letras, entao era preciso recortar a faixa com paradas de
+ * gradiente. So que o h1 tem `leading-[0.85]` — a caixa de conteudo e MAIOR
+ * que a linha — e as duas exigencias nao cabiam juntas:
+ *
+ *   paradas em 16%: a aresta de cima cortava o til de "na mao.";
+ *   paradas em 12%: cabia o til, e a faixa passava por cima da linha anterior,
+ *                   comendo a cedilha de "operacao".
+ *
+ * Nenhum valor resolve os dois — em portugues, com essa entrelinha, a faixa
+ * que cabe o acento necessariamente invade a linha de cima. O que estava
+ * errado era a ordem de pintura, nao a altura.
+ *
+ * `z-index: -1` sem stacking context proprio no pai (`position: relative` com
+ * z-index auto) joga a camada para tras de todo o conteudo em fluxo do h1: a
+ * faixa pode ultrapassar a linha e os glifos de cima continuam por cima dela.
+ * Medidas em `em` e nao em %, porque agora a referencia e a fonte, nao a caixa.
+ */
+.emph::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* Medidas em `em` contra a caixa de conteudo do inline, que vai da
+     ascendente a descendente da fonte (~1.26em na Space Grotesk) — bem mais
+     alta que as letras. Cobri-la inteira dava uma laje que comecava no meio
+     da linha de cima; com o lime isso passava, com uma cor saturada vira um
+     bloco que briga com o titulo.
+     0.12em do topo e a altura do til de "na mao." com folga; 0.17em do pe
+     poda a descendente vazia. O que sobra e um traco de marca-texto: um
+     pouco acima das maiusculas, um pouco abaixo da base. */
+  top: 0.12em;
+  bottom: 0.17em;
+  left: 0;
+  right: 0;
+  background: var(--color-emph-bg);
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Motivo de marca: o mesmo reticulado do campo 3D, achatado em CSS. Usado
+   como textura de fundo em blocos que precisam de peso sem precisar de imagem. */
+.lattice {
+  background-image: radial-gradient(
+    var(--color-line) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
+
+/* Faixa infinita sem corte seco nas pontas. mask-image em vez de gradientes
+   sobrepostos: funciona igual nos dois temas sem saber a cor do fundo. */
+.edge-fade-x {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+
+/* Os dois pontos do relogio do header. Em `steps(1)`: e pisca de relogio,
+   nao respiracao — sem meio-tom entre aceso e apagado. O ultimo quadro e
+   aceso, entao com movimento reduzido (duracao zerada) ele para visivel. */
+@keyframes blink {
+  0%,
+  50% {
+    opacity: 0.25;
+  }
+  50.01%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Numero em coluna: sem isso os indices dancam quando o digito muda. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Ativado por JS pelo componente Cursor: sem JS, o ponteiro nativo fica. */
+
+/* Ponteiro nativo escondido só quando o cursor customizado monta: se o JS
+   falhar, o usuario continua com um ponteiro visivel. */
+.has-cursor,
+.has-cursor * {
+  cursor: none;
+}
+
+/* ============================================================
+   Troca de tema
+   ============================================================ */
+
+/* O snapshot velho fica parado embaixo e o novo abre por cima num circulo.
+   Sem isso o browser faz crossfade dos dois, que borra o texto no meio. */
+::view-transition-old(root) {
+  animation: none;
+  z-index: 0;
+}
+
+::view-transition-new(root) {
+  animation: theme-wipe 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+}
+
+@keyframes theme-wipe {
+  from {
+    clip-path: circle(0% at var(--theme-x, 50%) var(--theme-y, 50%));
+  }
+  to {
+    clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 50%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }

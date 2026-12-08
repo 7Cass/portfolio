@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio — João Pedro Arruda
 
-## Getting Started
+Portfolio pessoal. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4,
+Framer Motion e Three.js.
 
-First, run the development server:
+Dark-first, single-page. O fundo do hero é uma superfície de ladrilhos que
+responde ao ponteiro: cada movimento escreve uma onda que atravessa a malha, e a
+crista levanta o bloco e acende o violeta do site.
+
+## Rodando
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm start` | Servidor de produção |
+| `npm run lint` | ESLint |
+| `npm run check:contrast` | Valida os contratos de contraste dos dois temas |
 
-## Learn More
+## Onde mexer
 
-To learn more about Next.js, take a look at the following resources:
+- **Conteúdo** (trajetória, e-mail, perfis): `data/site.ts`
+- **Cores, tipografia, espaçamento**: `app/globals.css` — todos os tokens ficam no
+  bloco `@theme`, com o tema claro sobrescrevendo em `.light`
+- **Cor de destaque**: `--color-accent` e família em `app/globals.css`. É um
+  violeta só, em papéis diferentes: como preenchimento ele atravessa os dois temas
+  sem mudar de valor; como texto e traço ele sobe no escuro e desce no claro. Veja
+  a tabela de papéis no `CLAUDE.md` antes de mudar, e rode `npm run check:contrast`
+  depois — dois contratos se empurram nesse valor.
+- **Seções**: `components/sections/`
+- **Cenas 3D** (superfície do hero, lente do cursor): `components/three/`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notas
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- O `metadataBase` em `app/layout.tsx` aponta para um domínio placeholder — troque pelo
+  domínio real antes de publicar, e adicione uma imagem de Open Graph.
+- A página tem dois blocos além do hero: Trajetória e Contato. A lista de projetos
+  foi removida — se voltar, ela é uma seção nova, não um tipo que ficou em `data/site.ts`.
