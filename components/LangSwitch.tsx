@@ -4,9 +4,9 @@ import { animate, motion } from "framer-motion"
 import { useEffect } from "react"
 import { copy, locales, type Locale } from "@/data/site"
 import { EASE } from "@/lib/motion"
+import { WIPE_FLAG as FLAG } from "@/lib/themes"
 import { cn } from "@/lib/utils"
 
-const FLAG = "lang-wipe"
 const PANEL = "lang-wipe-panel"
 
 /**
@@ -18,7 +18,7 @@ const PANEL = "lang-wipe-panel"
  * da língua de destino, a página troca por baixo, e a placa sai pelo topo
  * na página nova.
  *
- * A saída depende de um script no <head> (ver `WipeScript`) que marca o
+ * A saída depende de um script no <head> (`headScript`, em `lib/themes.ts`) que marca o
  * <html> antes da primeira pintura — sem ele a página nova apareceria um
  * instante antes de a placa cobrir. Pelo mesmo motivo a placa (`Wipe`) é
  * renderizada no servidor, direto no <body>: um portal só existiria depois
@@ -115,20 +115,5 @@ export function Wipe({ locale }: { locale: Locale }) {
         {locales[locale].label}
       </span>
     </div>
-  )
-}
-
-/**
- * Roda antes da primeira pintura: se a página nasce de uma troca de língua,
- * marca o <html> para a placa já começar cobrindo.
- */
-export function WipeScript() {
-  return (
-    <script
-      suppressHydrationWarning
-      dangerouslySetInnerHTML={{
-        __html: `try{if(sessionStorage.getItem('${FLAG}')){sessionStorage.removeItem('${FLAG}');document.documentElement.classList.add('wipe-enter')}}catch(e){}`,
-      }}
-    />
   )
 }

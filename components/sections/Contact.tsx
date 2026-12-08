@@ -1,12 +1,11 @@
 "use client"
 
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { copy, profile, type Locale } from "@/data/site"
 import { EASE, fadeUp, stagger, viewport } from "@/lib/motion"
-import { cn } from "@/lib/utils"
+import { useReducedMotionQuery } from "@/lib/pointer"
 import { TypeField } from "@/components/kinetic/TypeField"
-import { Clock } from "@/components/ui/Clock"
 import { Magnetic } from "@/components/ui/Magnetic"
 import { Roll } from "@/components/ui/Roll"
 import { SectionLabel } from "@/components/ui/SectionLabel"
@@ -46,7 +45,7 @@ function CopyButton({ locale }: { locale: Locale }) {
       type="button"
       onClick={onCopy}
       data-cursor={copy[locale].cursor.copy}
-      className="group relative inline-flex h-12 items-center gap-3 overflow-hidden border border-ink px-5 font-mono text-micro uppercase tracking-[0.14em] transition-colors duration-300 hover:bg-ink hover:text-signal"
+      className="group relative inline-flex h-12 items-center gap-3 overflow-hidden border border-signal-ink px-5 font-mono text-micro uppercase tracking-[0.14em] transition-colors duration-300 hover:bg-signal-ink hover:text-signal"
     >
       {/* O rótulo troca rolando, como os outros — e o anúncio vai para o
           leitor de tela pela região viva, não pela troca visual. */}
@@ -72,37 +71,56 @@ function CopyButton({ locale }: { locale: Locale }) {
 }
 
 /**
- * O fim da página é a única superfície laranja. Tudo antes dela foi papel;
- * chegar aqui é virar a página para a cor.
+ * O fim da página é a única superfície de cor. Tudo antes dela foi papel;
+ * chegar aqui é virar a página para o sinal.
+ *
+ * Por dentro tudo é `signal-ink`, nunca `ink`: em tema escuro a tinta é
+ * clara e sumiria no laranja, e no tema Laranja o sinal é preto. O contrato
+ * `signal-ink` sobre `signal` cobre os dois sentidos (texto sobre o sinal e
+ * botão de `signal-ink` com rótulo no sinal).
+ *
+ * A virada é literal: a superfície entra recortada, mais estreita que a
+ * página e com os cantos arredondados, e abre até a borda conforme sobe — a
+ * página dobrando para a cor. É recorte (`clip-path`), não tamanho: nada
+ * reflui, e o nome de baixo mede a largura certa desde o começo.
  */
 export function Contact({ locale }: { locale: Locale }) {
   const t = copy[locale]
   const year = useYear()
+  const ref = useRef<HTMLElement>(null)
+  const reduced = useReducedMotionQuery()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 25%"] })
+  const clipPath = useTransform(scrollYProgress, (v) => {
+    const k = 1 - Math.min(1, Math.max(0, v))
+    return `inset(0% ${(k * 6).toFixed(2)}% 0% ${(k * 6).toFixed(2)}% round ${(k * 48).toFixed(1)}px ${(k * 48).toFixed(1)}px 0 0)`
+  })
 
   return (
-    <section
+    <motion.section
+      ref={ref}
       id="contato"
-      className="relative scroll-mt-0 bg-signal text-signal-ink selection:bg-ink selection:text-signal"
+      data-surface="signal"
+      // Sempre um style, nunca `undefined`: o servidor manda o recorte, e
+      // tirar o valor depois da hidratação não o limpa — com movimento
+      // reduzido o contato ficava recortado para sempre.
+      style={{ clipPath: reduced ? "none" : clipPath }}
+      className="relative scroll-mt-0 bg-signal text-signal-ink selection:bg-signal-ink selection:text-signal [&_:focus-visible]:outline-signal-ink"
     >
       <div className="px-5 pt-24 pb-8 md:px-10 md:pt-32">
-        <SectionLabel index="05" tone="signal">
+        <SectionLabel index="04" tone="signal">
           {t.contact.label}
         </SectionLabel>
 
-        <TypeField as="h2" lines={t.contact.lines} label={t.contact.lines.join(" ")} className="mt-14 md:mt-20" />
+        <TypeField lines={t.contact.lines} label={t.contact.lines.join(" ")} className="mt-14 md:mt-20" />
 
         <motion.div
           variants={stagger(0.08)}
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
-          className="mt-16 grid grid-cols-12 gap-x-6 gap-y-12 md:mt-24"
+          className="mt-16 flex flex-col gap-8 md:mt-24 md:flex-row md:items-end md:justify-between"
         >
-          <motion.p variants={fadeUp} className="col-span-12 max-w-[44ch] text-lead text-pretty md:col-span-5">
-            {t.contact.body}
-          </motion.p>
-
-          <motion.div variants={fadeUp} className="col-span-12 md:col-span-7 md:col-start-6 lg:col-span-6 lg:col-start-7">
+          <motion.div variants={fadeUp} className="min-w-0">
             <Magnetic strength={0.08} className="inline-block max-w-full">
               <a
                 href={`mailto:${profile.email}`}
@@ -112,69 +130,54 @@ export function Contact({ locale }: { locale: Locale }) {
                 <span className="vf wght-500 group-hover:wght-760">{profile.email}</span>
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 -bottom-2 h-[3px] origin-right scale-x-0 bg-ink transition-transform duration-700 ease-out-expo group-hover:origin-left group-hover:scale-x-100"
+                  className="absolute inset-x-0 -bottom-2 h-[3px] origin-right scale-x-0 bg-signal-ink transition-transform duration-700 ease-out-expo group-hover:origin-left group-hover:scale-x-100"
                 />
               </a>
             </Magnetic>
+            <p className="mt-6 font-mono text-micro uppercase tracking-[0.14em]">{t.contact.body}</p>
+          </motion.div>
 
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <a
-                href={`mailto:${profile.email}`}
-                data-cursor={t.cursor.write}
-                className="group inline-flex h-12 items-center gap-3 bg-ink px-5 font-mono text-micro uppercase tracking-[0.14em] text-signal"
-              >
-                <Roll>{t.contact.write}</Roll>
-                <span aria-hidden="true" className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1">
-                  →
-                </span>
-              </a>
-              <CopyButton locale={locale} />
-            </div>
+          <motion.div variants={fadeUp} className="shrink-0">
+            <CopyButton locale={locale} />
+          </motion.div>
+        </motion.div>
 
-            <p className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-micro uppercase tracking-[0.14em]">
-              <span>{t.contact.elsewhere}</span>
-              {[
-                { label: "GitHub", href: profile.github },
-                { label: "LinkedIn", href: profile.linkedin },
-              ].map((link) => (
+        <footer className="mt-24 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-signal-ink/40 pt-6 font-mono text-micro uppercase tracking-[0.14em] md:mt-32">
+          <p className="tabular-nums">
+            © {year ?? ""} {profile.name}
+          </p>
+          <ul role="list" className="flex items-center gap-6">
+            {[
+              { label: "GitHub", href: profile.github },
+              { label: "LinkedIn", href: profile.linkedin },
+            ].map((link) => (
+              <li key={link.label}>
                 <a
-                  key={link.label}
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor={t.cursor.visit}
-                  className="group inline-flex items-center gap-1.5 underline decoration-1 underline-offset-4"
+                  className="group inline-flex items-center gap-1.5"
                 >
                   <Roll>{link.label}</Roll>
                   <span aria-hidden="true">↗</span>
                 </a>
-              ))}
-            </p>
-          </motion.div>
-        </motion.div>
-
-        <footer className="mt-24 grid grid-cols-2 items-center gap-x-6 gap-y-4 border-t border-ink/40 pt-6 font-mono text-micro uppercase tracking-[0.14em] md:mt-32 md:grid-cols-4">
-          <p className="tabular-nums">
-            © {year ?? ""} {profile.name}
-          </p>
-          <p className="md:text-center">{t.footer.made}</p>
-          <p className="flex items-center gap-2 md:justify-center">
-            <span aria-hidden="true">{t.clock.city}</span>
-            <Clock label={t.clock.now} />
-          </p>
-          <p className="text-right">
-            <a href="#topo" data-cursor={t.cursor.top} className={cn("group inline-flex items-center gap-2")}>
-              <Roll>{t.footer.top}</Roll>
-              <span
-                aria-hidden="true"
-                className="inline-block transition-transform duration-500 ease-out-expo group-hover:-translate-y-1"
-              >
-                ↑
-              </span>
-            </a>
-          </p>
+              </li>
+            ))}
+            <li>
+              <a href="#topo" data-cursor={t.cursor.top} className="group inline-flex items-center gap-2">
+                <Roll>{t.footer.top}</Roll>
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-500 ease-out-expo group-hover:-translate-y-1"
+                >
+                  ↑
+                </span>
+              </a>
+            </li>
+          </ul>
         </footer>
       </div>
-    </section>
+    </motion.section>
   )
 }

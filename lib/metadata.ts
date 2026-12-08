@@ -6,7 +6,7 @@ import { copy, locales, profile, type Locale } from "@/data/site"
  * deu errado uma vez: apontava para um domínio que não estava no ar, e o
  * card de compartilhamento quebrava.
  */
-const base = process.env.VERCEL_PROJECT_PRODUCTION_URL
+export const base = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000"
 

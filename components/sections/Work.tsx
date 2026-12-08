@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion"
 import { useState } from "react"
-import { copy, profile, projects, type Locale, type Project } from "@/data/site"
+import { copy, projects, type Locale, type Project } from "@/data/site"
 import { EASE, fadeUp, stagger, viewport } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { Roll } from "@/components/ui/Roll"
@@ -16,10 +16,15 @@ import { SectionLabel } from "@/components/ui/SectionLabel"
  * hover a linha enche de laranja de baixo para cima e o nome estica no eixo
  * de largura; as outras linhas recuam. O clique abre a ficha no lugar.
  *
+ * Aberta, a ficha é curta de propósito: uma frase, a stack e os links. O
+ * resto está no repositório, a um clique.
+ *
  * Duas regras de implementação:
  * - quem anima a ENTRADA é o <li>; quem recua no hover das vizinhas é o
  *   <div> de dentro. Duas opacidades no mesmo nó se atropelam.
  * - o preenchimento é `scale-y`, não altura nem cor: transform não reflui.
+ *   O texto por cima troca para `signal-ink`: em tema escuro a tinta é
+ *   clara e sumiria no sinal.
  */
 function Row({
   project,
@@ -48,7 +53,9 @@ function Row({
             aria-controls={panel}
             onClick={onToggle}
             data-cursor={open ? cursor.close : cursor.open}
-            className="group relative grid w-full grid-cols-12 items-center gap-x-4 overflow-hidden px-5 py-4 text-left md:gap-x-6 md:px-10 md:py-5"
+            // Com o ponteiro em cima, a linha está cheia do sinal.
+            data-surface="signal"
+            className="group relative grid w-full grid-cols-12 items-center gap-x-4 overflow-hidden px-5 py-4 text-left transition-colors duration-700 ease-out-expo hover:text-signal-ink focus-visible:text-signal-ink aria-expanded:text-signal-ink md:gap-x-6 md:px-10 md:py-5"
           >
             <span
               aria-hidden="true"
@@ -67,10 +74,10 @@ function Row({
               <span className="hidden sm:inline">{project.year}</span>
               {/* Mais que vira xis: o mesmo traço, girado. */}
               <span aria-hidden="true" className="relative block h-3 w-3">
-                <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-ink" />
+                <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-current" />
                 <span
                   className={cn(
-                    "absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-ink transition-transform duration-500 ease-out-expo",
+                    "absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-current transition-transform duration-500 ease-out-expo",
                     open && "rotate-90"
                   )}
                 />
@@ -95,36 +102,22 @@ function Row({
                   <p className="font-mono text-micro uppercase tracking-[0.14em] text-ink-faint md:hidden">
                     {project.kind[locale]}
                   </p>
-                  <p className="mt-3 text-lead text-pretty md:mt-0">{project.summary[locale]}</p>
-                  <ul role="list" className="mt-8 space-y-4">
-                    {project.highlights[locale].map((item) => (
-                      <li key={item} className="flex gap-4 text-ink-soft">
-                        <span aria-hidden="true" className="mt-[0.6em] block h-1.5 w-1.5 shrink-0 bg-signal" />
-                        <span className="text-pretty">{item}</span>
+                  <p className="mt-3 max-w-[38ch] text-lead text-pretty md:mt-0">{project.summary[locale]}</p>
+                  <ul role="list" aria-label="Stack" className="mt-8 flex flex-wrap gap-2">
+                    {project.stack.map((tech) => (
+                      <li
+                        key={tech}
+                        className="border border-rule-strong px-2.5 py-1 font-mono text-micro uppercase tracking-[0.08em]"
+                      >
+                        {tech}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="col-span-12 flex flex-col justify-between gap-10 md:col-span-4 md:col-start-9">
-                  <div>
-                    <p className="font-mono text-micro uppercase tracking-[0.14em] text-ink-faint">{t.stack}</p>
-                    <ul role="list" className="mt-4 flex flex-wrap gap-2">
-                      {project.stack.map((tech) => (
-                        <li
-                          key={tech}
-                          className="border border-rule-strong px-2.5 py-1 font-mono text-micro uppercase tracking-[0.08em]"
-                        >
-                          {tech}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="flex flex-wrap gap-3">
-                    <ProjectLink href={project.repo} label={t.repo} cursor={cursor.visit} />
-                    {project.live && <ProjectLink href={project.live} label={t.live} cursor={cursor.visit} solid />}
-                  </div>
+                <div className="col-span-12 flex flex-wrap items-end gap-3 md:col-span-4 md:col-start-9 md:justify-end">
+                  <ProjectLink href={project.repo} label={t.repo} cursor={cursor.visit} />
+                  {project.live && <ProjectLink href={project.live} label={t.live} cursor={cursor.visit} solid />}
                 </div>
               </div>
             </motion.div>
@@ -177,17 +170,9 @@ export function Work({ locale }: { locale: Locale }) {
   return (
     <section id="trabalhos" className="scroll-mt-16 py-28 md:py-44">
       <div className="px-5 md:px-10">
-        <SectionLabel index="02">{t.label}</SectionLabel>
-
-        <div className="mt-14 grid grid-cols-12 items-end gap-x-6 gap-y-8 md:mt-24">
-          <h2 className="vf col-span-12 font-display text-section tracking-[-0.03em] wdth-88 wght-560 md:col-span-8">
-            {t.title}
-            <sup className="ml-2 align-super font-mono text-micro tracking-normal text-signal-text tabular-nums">
-              ({String(projects.length).padStart(2, "0")})
-            </sup>
-          </h2>
-          <p className="col-span-12 max-w-[36ch] text-ink-soft md:col-span-4">{t.lead}</p>
-        </div>
+        <SectionLabel index="02" count={projects.length}>
+          {t.label}
+        </SectionLabel>
       </div>
 
       <motion.ul
@@ -196,7 +181,7 @@ export function Work({ locale }: { locale: Locale }) {
         initial="hidden"
         whileInView="visible"
         viewport={viewport}
-        className="group/list mt-14 border-t border-ink md:mt-20"
+        className="group/list mt-14 border-t border-ink md:mt-24"
       >
         {projects.map((project, index) => (
           <Row
@@ -210,20 +195,6 @@ export function Work({ locale }: { locale: Locale }) {
         ))}
       </motion.ul>
 
-      <div className="mt-10 flex justify-end px-5 md:px-10">
-        <a
-          href={profile.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-cursor={copy[locale].cursor.visit}
-          className="group inline-flex items-center gap-3 font-mono text-micro uppercase tracking-[0.14em]"
-        >
-          <Roll>{t.more}</Roll>
-          <span aria-hidden="true" className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1">
-            →
-          </span>
-        </a>
-      </div>
     </section>
   )
 }

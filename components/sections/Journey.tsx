@@ -6,19 +6,16 @@ import { fadeUp, stagger, viewport } from "@/lib/motion"
 import { SectionLabel } from "@/components/ui/SectionLabel"
 
 /**
- * Trajetória como tabela de jornal: período, cargo, o que foi feito. Sem
- * linha do tempo desenhada — três entradas não pedem trilho.
+ * Trajetória em três linhas: quando, o quê, onde. A descrição de cada cargo
+ * saiu — o cargo e a progressão dizem o bastante, e o detalhe cabe numa
+ * conversa. No hover o cargo alarga no eixo de largura, como o resto do site.
  */
 export function Journey({ locale }: { locale: Locale }) {
   const t = copy[locale].journey
 
   return (
     <section id="trajetoria" className="scroll-mt-16 px-5 py-28 md:px-10 md:py-44">
-      <SectionLabel index="04">{t.label}</SectionLabel>
-
-      <h2 className="vf mt-14 font-display text-section tracking-[-0.03em] wdth-88 wght-560 md:mt-24">
-        {t.title}
-      </h2>
+      <SectionLabel index="03">{t.label}</SectionLabel>
 
       <motion.ol
         role="list"
@@ -26,7 +23,7 @@ export function Journey({ locale }: { locale: Locale }) {
         initial="hidden"
         whileInView="visible"
         viewport={viewport}
-        className="mt-14 border-t border-ink md:mt-20"
+        className="mt-14 border-t border-ink md:mt-24"
       >
         {journey.map((job) => {
           const current = job.period.trim().endsWith("—")
@@ -34,7 +31,7 @@ export function Journey({ locale }: { locale: Locale }) {
             <motion.li
               key={`${job.company}-${job.period}`}
               variants={fadeUp}
-              className="group grid grid-cols-12 gap-x-6 gap-y-4 border-b border-rule py-10 md:py-12"
+              className="group grid grid-cols-12 items-baseline gap-x-6 gap-y-2 border-b border-rule py-7 md:py-9"
             >
               <p className="col-span-12 flex items-center gap-3 font-mono text-micro uppercase tracking-[0.14em] tabular-nums md:col-span-3">
                 {current && <span aria-hidden="true" className="block h-2 w-2 bg-signal" />}
@@ -44,19 +41,13 @@ export function Journey({ locale }: { locale: Locale }) {
                 </span>
               </p>
 
-              <div className="col-span-12 md:col-span-4">
-                <h3 className="vf font-display text-[clamp(1.5rem,1.1rem+1vw,2.1rem)] leading-tight tracking-[-0.015em] wght-500 group-hover:wdth-112 group-hover:wght-700">
-                  {job.role[locale]}
-                </h3>
-                <p className="mt-2 font-mono text-micro uppercase tracking-[0.12em] text-ink-faint">
-                  {job.company} · {job.mode[locale]}
-                </p>
-              </div>
+              <h3 className="vf col-span-12 font-display text-[clamp(1.6rem,1rem+1.8vw,3rem)] leading-tight tracking-[-0.02em] wght-500 group-hover:wdth-118 group-hover:wght-760 md:col-span-6">
+                {job.role[locale]}
+              </h3>
 
-              <div className="col-span-12 md:col-span-5">
-                <p className="text-pretty text-ink-soft">{job.body[locale]}</p>
-                <p className="mt-5 font-mono text-micro text-ink-faint">{job.stack.join("  ·  ")}</p>
-              </div>
+              <p className="col-span-12 font-mono text-micro uppercase tracking-[0.12em] text-ink-faint md:col-span-3 md:text-right">
+                {job.company}
+              </p>
             </motion.li>
           )
         })}

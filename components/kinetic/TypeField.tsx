@@ -65,6 +65,12 @@ interface TypeFieldProps {
   delay?: number
   /** Revela ao montar (hero) em vez de esperar entrar na tela. */
   immediate?: boolean
+  /**
+   * Quanto do desvio vira eixo, de 0 a 1. Linha curta pede menos: com três
+   * letras a média é feita de quase nada, o clamp nas pontas engole a
+   * conservação e a linha deixa de fechar a largura (a 404 mostrou isso).
+   */
+  intensity?: number
 }
 
 interface Glyph {
@@ -85,6 +91,7 @@ export function TypeField({
   lineClassName,
   delay = 0,
   immediate = false,
+  intensity = 1,
 }: TypeFieldProps) {
   const root = useRef<HTMLSpanElement>(null)
   const reduced = useReducedMotionQuery()
@@ -228,8 +235,8 @@ export function TypeField({
       for (const glyph of glyphs) {
         const mean = sums[glyph.line] / counts[glyph.line]
         const delta = glyph.f - mean
-        const w = Math.max(W_MIN, Math.min(W_MAX, W_REST + bias[glyph.line] + delta * W_GAIN))
-        const g = Math.max(G_MIN, Math.min(G_MAX, G_REST + delta * G_GAIN))
+        const w = Math.max(W_MIN, Math.min(W_MAX, W_REST + bias[glyph.line] + delta * W_GAIN * intensity))
+        const g = Math.max(G_MIN, Math.min(G_MAX, G_REST + delta * G_GAIN * intensity))
         // Só escreve quando muda de verdade: cada escrita custa um layout.
         if (Math.abs(w - glyph.w) > 0.15 || Math.abs(g - glyph.g) > 1) {
           glyph.w = w
@@ -263,7 +270,7 @@ export function TypeField({
       resize.disconnect()
       stopTracking()
     }
-  }, [reduced, lines])
+  }, [reduced, lines, intensity])
 
   let charIndex = 0
 
@@ -299,7 +306,12 @@ export function TypeField({
                   <motion.span
                     key={index}
                     data-char
-                    className="inline-block font-display transition-none"
+                    // O padding de cima com margem negativa igual dá à caixa
+                    // da letra o espaço do acento sem mexer na linha: o til
+                    // sai da caixa quando a letra muda de largura, e o que
+                    // é pintado fora da caixa nem sempre é repintado —
+                    // ficava um traço fantasma acima do "Ã".
+                    className="-mt-[0.25em] inline-block pt-[0.25em] font-display transition-none"
                     style={{ fontVariationSettings: REST }}
                     initial={{ y: "112%" }}
                     animate={{ y: shown ? "0%" : "112%" }}

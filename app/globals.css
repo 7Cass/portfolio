@@ -1,10 +1,15 @@
 @import "tailwindcss";
 
 /*
- * Um tema só: papel quente, tinta e um sinal laranja.
+ * Cores por PAPEL, não por valor: papel, tinta, sinal. O bloco @theme é o
+ * tema padrão (papel quente, tinta e um sinal laranja); os outros temas, mais
+ * abaixo, só trocam os valores das mesmas variáveis em `[data-theme]`. Como o
+ * Tailwind escreve `var(--color-*)` em cada utilitário, nenhum componente
+ * sabe que tema existe.
  *
- * Cada cor tem um contrato de contraste validado por `npm run check:contrast`.
- * Mudou um valor aqui, rode o script — ele lê este bloco direto.
+ * Cada cor tem um contrato de contraste, validado em TODOS os temas por
+ * `npm run check:contrast`. Mudou um valor aqui, rode o script — ele lê este
+ * arquivo direto.
  */
 @theme {
   /* Superfícies. O papel não é branco: branco puro com tinta preta lê como
@@ -58,6 +63,72 @@
   --font-display: var(--ff-display), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--ff-mono), ui-monospace, monospace;
+}
+
+/*
+ * Os outros temas. Mesmos papéis, outros valores — e os mesmos contratos.
+ *
+ * O sinal não é "o laranja": é a cor que aparece pouco. No tema Laranja o
+ * papel inteiro já é laranja, então o sinal vira a tinta preta e o texto
+ * sobre ele vira o laranja — o contato, que é a única superfície de cor do
+ * site, continua sendo a página que vira.
+ *
+ * Cianotipia é o tema escondido (código Konami): só aparece no seletor
+ * depois de destravado.
+ */
+:root {
+  --grain-blend: multiply;
+  --grain-opacity: 0.11;
+  --grain-filter: none;
+  color-scheme: light;
+}
+
+[data-theme="ink"] {
+  --color-paper: #151412;
+  --color-paper-deep: #1f1d1a;
+  --color-ink: #efebe2;
+  --color-ink-soft: #bdb7aa;
+  --color-ink-faint: #948e82;
+  --color-rule: #34312c;
+  --color-rule-strong: #7a7469;
+  --color-signal: #ff4a14;
+  --color-signal-text: #ff6a3d;
+  --color-signal-ink: #121211;
+  --grain-blend: screen;
+  --grain-opacity: 0.07;
+  --grain-filter: invert(1);
+  color-scheme: dark;
+}
+
+[data-theme="signal"] {
+  --color-paper: #ff7a3a;
+  --color-paper-deep: #fb6f2c;
+  --color-ink: #121211;
+  --color-ink-soft: #2a1208;
+  --color-ink-faint: #3d1a0b;
+  --color-rule: #c94a17;
+  --color-rule-strong: #5c240c;
+  --color-signal: #121211;
+  --color-signal-text: #4a0f00;
+  --color-signal-ink: #ff7a3a;
+  --grain-opacity: 0.16;
+}
+
+[data-theme="blueprint"] {
+  --color-paper: #1d3f9e;
+  --color-paper-deep: #183689;
+  --color-ink: #f3f0e7;
+  --color-ink-soft: #d4d8ea;
+  --color-ink-faint: #b3bbdc;
+  --color-rule: #3a5ab3;
+  --color-rule-strong: #8a9bd2;
+  --color-signal: #ffd23f;
+  --color-signal-text: #ffd23f;
+  --color-signal-ink: #1d3f9e;
+  --grain-blend: screen;
+  --grain-opacity: 0.08;
+  --grain-filter: invert(1);
+  color-scheme: dark;
 }
 
 /*
@@ -138,8 +209,9 @@ html.lenis body {
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.11;
-  mix-blend-mode: multiply;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  filter: var(--grain-filter);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
@@ -155,10 +227,17 @@ html.wipe-enter .wipe {
   transform: translateY(0);
 }
 
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
+/*
+ * Troca de tema. A página nova entra por cima da velha recortada num
+ * losango que cresce a partir do clique — o quadrado do site girado 45°, o
+ * mesmo gesto do cursor quando aperta. O recorte é animado por JS
+ * (`lib/theme.ts`), que sabe de onde veio o clique; aqui só se desliga o
+ * fade padrão, que brigaria com ele.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @keyframes scroll-cue {

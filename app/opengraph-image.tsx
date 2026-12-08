@@ -33,9 +33,8 @@ export default function OpengraphImage() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <div style={{ width: 18, height: 18, background: SIGNAL }} />
-            Portfólio — São Paulo
+            Portfólio
           </div>
-          <div>23°33′S — 46°38′W</div>
         </div>
 
         <div

@@ -1,8 +1,10 @@
 import { Anybody, Geist, Martian_Mono } from "next/font/google"
 import { copy, locales, type Locale } from "@/data/site"
+import { headScript } from "@/lib/themes"
 import { Cursor } from "./Cursor"
+import { Eggs } from "./eggs/Eggs"
 import { Motion } from "./Motion"
-import { Wipe, WipeScript } from "./LangSwitch"
+import { Wipe } from "./LangSwitch"
 import { SmoothScroll } from "./SmoothScroll"
 import "@/app/globals.css"
 
@@ -50,7 +52,9 @@ export function Shell({ locale, children }: { locale: Locale; children: React.Re
           Ela dispara porque o layout mora em components/. */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
-        <WipeScript />
+        {/* O tema e a placa da troca de língua, antes da primeira pintura
+            (ver `lib/themes.ts`). */}
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
       <body className="grain">
         <a
@@ -62,6 +66,7 @@ export function Shell({ locale, children }: { locale: Locale; children: React.Re
         <Motion>
           {children}
           <Cursor />
+          <Eggs locale={locale} />
         </Motion>
         <SmoothScroll />
         <Wipe locale={locale} />

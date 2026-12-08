@@ -5,11 +5,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Visão Geral
 
 Portfolio pessoal de João Pedro Arruda, desenvolvedor Fullstack. Next.js 16 (App Router),
-React 19, TypeScript, Tailwind CSS v4, Framer Motion e Lenis.
+React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lenis e WebGL2 cru (sem
+three.js).
 
-O site é **tipografia cinética sobre papel**: um tema claro só, tinta preta e um único
-acento laranja. Não há imagem, cena 3D nem fundo animado — a peça é a letra, e ela
-responde à mão. Single-page, em **português e inglês** (`/` e `/en`).
+O site é **tipografia cinética sobre papel**: tinta, papel e um único acento. A peça
+é a letra, e ela responde à mão; atrás do nome, no hero, uma malha de ladrilhos em
+WebGL ondula com o mesmo gesto. Single-page, em **português e inglês** (`/` e `/en`),
+com **quatro temas** (Papel, Tinta, Laranja e Cianotipia, o escondido).
+
+**Pouco texto é regra, não gosto.** O dono pediu um site de bater o olho: cada
+seção diz uma coisa. Antes de acrescentar uma frase, veja se ela pode ser um gesto
+— e se a informação já aparece em outro lugar (cidade, horário e GitHub já foram
+cortados por repetição).
 
 ## Comandos
 
@@ -52,8 +59,20 @@ por transform) ficaria preso a ele.
 ### Seções
 
 `Header` fixo, e no `<main>`: Hero → faixa (`VelocityMarquee`) → Sobre → Trabalhos →
-Serviços → Trajetória → Contato (com o rodapé dentro). Uma seção por arquivo em
-`components/sections/`.
+Trajetória → Contato (com o rodapé dentro). Uma seção por arquivo em
+`components/sections/`. Não há seção de serviços: a faixa diz o que eu faço.
+
+- **Hero**: o nome, a superfície (`HeroSurface`) atrás e três etiquetas.
+- **Sobre**: uma frase, o manifesto que se desdobra. Sem ficha nem biografia.
+- **Trabalhos**: índice de nomes gigantes; aberta, a ficha é uma frase, a stack e
+  os links.
+- **Trajetória**: período, cargo, empresa.
+- **Contato**: a frase cinética, o e-mail, copiar, e o rodapé de uma linha (o único
+  lugar com GitHub e LinkedIn).
+
+O nome no header só entra depois que o do hero sai da tela (no topo seriam dois
+nomes empilhados), e só de `sm` para cima — no celular ele empurrava o "EN" para
+fora.
 
 ### Tipografia
 
@@ -101,6 +120,14 @@ arquivo, não as desfaça sem ler):
    por ancestral como fora da tela — um `whileInView` por letra nunca dispara. Foi
    assim que o título do contato ficou invisível.
 
+7. **A caixa de cada letra tem espaço para o acento** (`pt-[0.25em]` com margem
+   negativa igual). O til sai da caixa quando a letra muda de largura, e o que é
+   pintado fora da caixa nem sempre é repintado — ficava um traço fantasma acima
+   do "Ã".
+
+`intensity` (0–1) escala o ganho dos eixos. Linha curta pede menos: com três
+letras o clamp engole a conservação e a linha não fecha a largura (a 404 usa 0.45).
+
 No hero há **duas composições** (`nameLines` e `nameLinesNarrow`), uma escondida por
 CSS: no celular "JOÃO PEDRO" numa linha só sai pequeno demais. Trocar por media
 query em JS faria a composição pular depois da hidratação. A escondida está em
@@ -118,41 +145,125 @@ dela, a direção acompanha o sentido, e as letras esticam no eixo de largura. A
 posição é em **porcentagem** da trilha (duas cópias, laço em 0–50%): com a largura
 das letras mudando a cada quadro, um laço em pixels pularia na emenda.
 
+### A superfície do hero (`components/field/`)
+
+A malha de ladrilhos atrás do nome: cada movimento do ponteiro escreve uma onda,
+o clique bate um pulso forte, e a crista levanta o ladrilho e acende o sinal — as
+duas coisas juntas, ou a cor parece pintura. Volta do design antigo (que usava
+react-three-fiber e era pesado), agora em **WebGL2 cru, sem three.js**:
+
+- `HeroSurface.tsx` é o invólucro, o único pedaço no bundle da página. O motor
+  (`engine.ts`) só é baixado quando o hero está na tela **e** a página ficou ociosa.
+- Por baixo, sempre, a mesma malha em CSS (um ponto por célula): é o que o servidor
+  manda, o que aparece antes do canvas, e o que fica com movimento reduzido,
+  economia de dados, sem WebGL2, contexto perdido, ou aparelho lento (o motor mede
+  os primeiros quadros, cai para DPR 1 e célula maior, e desiste se ainda passar de
+  22ms).
+- As ondas são **calculadas no vertex shader** a partir de até 10 emissores
+  (x, y, nascimento, força): sem estado, sem buffer de altura, igual em qualquer
+  framerate.
+- Cores lidas de `--color-ink` e `--color-signal` no `<html>`, de novo a cada troca
+  de tema (MutationObserver). Só hex ou `rgb()`.
+- A célula é a variável `--cell` no host (44px; 56px abaixo de `md`), lida pelo CSS e
+  pelo motor — uma fonte só, sem pulo de hidratação.
+- No toque, o ripple é no `pointerup` sem `pointercancel` antes: `pointerdown`
+  sozinho também dispara quando a pessoa começa a rolar.
+- A malha é textura: repouso em ~16% de opacidade, o sinal só onde a mão passa. O
+  nome manda.
+
+A 404 reusa a mesma superfície.
+
 ### Primitivas (`components/ui/`)
 
 - `Roll` — rótulo que vira letra a letra no hover/foco do `group` em volta. Usado
   em todo link de texto.
-- `SectionLabel` — `(01) Sobre ———`. A única forma de título pequeno do site.
+- `SectionLabel` — `(01) Sobre ———`. A única forma de título pequeno do site, e é o
+  `<h2>` da seção (o índice é `aria-hidden`). `count` põe o número de itens em
+  sobrescrito.
 - `Magnetic` — puxa o filho na direção do cursor (só mouse).
-- `Clock` — hora de São Paulo, vazia no servidor (`useSyncExternalStore` com
-  snapshot de servidor vazio), senão é erro de hidratação.
 
-### Cor (`app/globals.css`)
+### Cor e temas (`app/globals.css`, `lib/themes.ts`, `lib/theme.ts`)
 
-Um tema só. Tokens em `@theme`:
+Cores por **papel**, não por valor. O `@theme` é o tema Papel; os outros são blocos
+`[data-theme="…"]` que trocam os valores das mesmas variáveis. Como o Tailwind
+escreve `var(--color-*)` em cada utilitário, nenhum componente sabe que tema existe.
 
 | token | papel |
 | --- | --- |
-| `paper` | fundo. Papel quente, não branco |
+| `paper` | fundo |
 | `paper-deep` | painel aberto de um projeto |
 | `ink` / `ink-soft` / `ink-faint` | texto principal / corpo / etiqueta mono |
 | `rule` / `rule-strong` | divisória decorativa / borda de controle |
-| `signal` | o laranja. **Superfície, não texto**: contato, hover das linhas de trabalho, quadrados |
-| `signal-text` | o mesmo matiz escurecido até passar 4.5 — laranja como texto pequeno |
-| `signal-ink` | texto sobre o laranja (é a tinta) |
+| `signal` | o acento. **Superfície, não texto**: contato, hover das linhas de trabalho, quadrados |
+| `signal-text` | o acento escurecido/clareado até passar 4.5 — acento como texto pequeno |
+| `signal-ink` | texto sobre o acento |
 
-**O laranja aparece em pouco lugar, e é isso que faz ele funcionar:** o quadrado do
-header, os separadores da faixa, o hover das linhas de trabalho, a palavra "mão"
-no manifesto, e a seção de contato inteira — a única superfície colorida, no fim.
+| tema | papel | sinal | nota |
+| --- | --- | --- | --- |
+| `paper` (Papel) | `#eeebe3` | laranja `#ff4a14` | o padrão |
+| `ink` (Tinta) | `#151412` | o mesmo laranja | escuro quente, não preto puro |
+| `signal` (Laranja) | `#ff7a3a` | **preto** | o papel já é laranja, então o acento vira a tinta — e o contato vira a página preta |
+| `blueprint` (Cianotipia) | `#1d3f9e` | amarelo `#ffd23f` | escondido: só aparece no seletor depois do código Konami |
 
-**Cada cor tem um contrato validado por `npm run check:contrast`**, medido contra a
-superfície onde ela de fato aparece (papel, painel aberto, laranja). O script já
-pegou a etiqueta "STACK" e a borda dos chips abaixo do piso dentro do painel
-aberto — no papel elas passavam. Mudou uma cor, rode o script.
+**Regras que os temas impõem:**
 
-O `app/opengraph-image.tsx` repete as cores à mão (next/og não lê variável de CSS)
-— se o `globals.css` mudar, mude lá também. **Não carregue fonte por `fetch`** no
-card nem no ícone: a fonte só viria da rede no build, e o build quebraria offline.
+- Sobre `bg-signal`, tudo é `signal-ink` — nunca `ink`. Em Tinta a tinta é clara e
+  some no laranja; em Laranja o sinal é preto. O contato e o hover das linhas de
+  trabalho seguem isso, inclusive `outline` de foco e `selection`.
+- O laranja do Papel é ~2.9:1 sobre o papel: texto pequeno em acento usa
+  `signal-text`.
+- O tema é só o atributo `data-theme` do `<html>` (Papel = sem atributo). Ele é a
+  fonte da verdade: `useTheme()` lê o atributo, o meta `theme-color` é escrito a
+  partir dele. Nada de estado de React paralelo.
+- **O script do `<head>` (`headScript`) mora em `lib/themes.ts`, que não é
+  `"use client"`.** Uma constante exportada de um módulo `"use client"` chega a um
+  componente de servidor como *referência de cliente*, não como valor: o script
+  inline virava código inválido e a segunda navegação hidratava com o `<head>` fora
+  do lugar (erro #418). Foi bissectado. É também por isso que tema e troca de
+  língua dividem **um** script só.
+- A troca usa View Transitions: a página nova entra recortada num **losango** que
+  cresce do clique (o quadrado do site girado 45°). O CSS só desliga o fade padrão;
+  o recorte é JS, que sabe de onde veio o clique. Sem a API, ou com movimento
+  reduzido, a troca é instantânea.
+- O grão de papel tem `--grain-blend`/`--grain-opacity`/`--grain-filter` por tema
+  (multiply não faz nada sobre fundo escuro).
+
+**O acento aparece em pouco lugar, e é isso que faz ele funcionar:** o quadrado do
+header, os separadores da faixa, a crista da malha, o hover das linhas de trabalho,
+a palavra "mão" no manifesto, e a seção de contato inteira.
+
+**Cada cor tem um contrato validado em todos os temas por `npm run
+check:contrast`.** O script lê o `@theme` e cada bloco `[data-theme]` (o que um tema
+não declara, herda do Papel — como no browser) e mede cada papel contra a
+superfície onde ele aparece. Os pisos são os mesmos para todos os temas, então são
+os que o papel laranja consegue cumprir (tinta ≥ 7, corpo ≥ 6, etiqueta ≥ 4.5); o
+Papel passa muito acima. Mudou uma cor ou criou um tema, rode o script. As amostras
+do seletor e o `theme-color` repetem papel e sinal em `SWATCH` (`lib/themes.ts`).
+
+O `app/opengraph-image.tsx` e o `app/icon.tsx` repetem as cores do Papel à mão
+(next/og não lê variável de CSS) — se o `globals.css` mudar, mude lá também. **Não
+carregue fonte por `fetch`** no card nem no ícone: a fonte só viria da rede no
+build, e o build quebraria offline.
+
+### Easter eggs (`components/eggs/`)
+
+Nenhum deles intercepta o que a navegação usa: teclas sem `preventDefault`, um
+evento próprio do header, a visibilidade da aba. O que anunciam vai para uma região
+viva (o "toast" no canto).
+
+- **Konami** (↑ ↑ ↓ ↓ ← → ← → B A): destrava e aplica a Cianotipia. O destrave fica
+  no `localStorage`; a amostra entra no seletor girando.
+- **Console**: um recado com o link do repositório e um `jp` global
+  (`jp.theme("ink")`, `jp.hire()`).
+- **O quadrado**: cada clique seguido no quadrado do header gira mais um quarto de
+  volta e incha; no sétimo, ele estoura (`burst.ts`, um canvas 2D criado na hora e
+  removido no fim). Com movimento reduzido, só o recado. O link continua indo para o
+  topo, e não tem etiqueta de cursor — ela cobriria o quadrado girando.
+- **Aba**: saindo da aba, o título chama de volta.
+- **404 cinética** (`app/global-not-found.tsx` + `components/NotFound.tsx`): o "404"
+  num `TypeField` com a malha atrás, bilíngue (a 404 não sabe de qual raiz veio).
+  Como o site tem duas raízes, não há layout comum para uma `not-found`: é a 404
+  global, ligada por `experimental.globalNotFound` no `next.config.ts`.
 
 ### Movimento
 
@@ -164,7 +275,14 @@ Curvas e variants em `lib/motion.ts` (`EASE`, `fadeUp`, `maskUp`, `stagger`,
 - **Nunca `transform`/`opacity` em transição CSS global** — o Framer escreve os dois
   inline a cada frame.
 - `MotionConfig reducedMotion="user"` (`components/Motion.tsx`) corta transform no
-  Framer todo. O `TypeField` e a faixa param os loops; o Lenis não liga.
+  Framer todo. O `TypeField` e a faixa param os loops; o Lenis não liga; a malha do
+  hero fica na grade parada em CSS; a troca de tema é instantânea; o estouro do
+  quadrado não desenha.
+- **Sem GSAP, de propósito.** Tudo que é ligado à rolagem (manifesto, faixa, recorte
+  do contato, régua do header) é `useScroll` do Framer. Um segundo motor escrevendo
+  `transform` nos mesmos nós brigaria com o primeiro.
+- O contato entra **recortado** (`clip-path: inset(... round ...)`) e abre até a
+  borda conforme sobe — recorte e não tamanho, para nada refluir.
 - `lib/pointer.ts` é a fonte única do ponteiro: posição mutável (lida por quadro,
   nunca estado de React), listeners contados por referência, e `useFinePointer()`
   como portão de tudo que é gesto de mouse.
@@ -183,6 +301,11 @@ ele não existe no toque.
 - `<ul>`/`<ol>` de conteúdo levam `role="list"` (o preflight tira o `list-style`).
 - As linhas de trabalho são `<button aria-expanded aria-controls>` dentro de `<h3>`.
 - "Pular para o conteúdo" é o primeiro foco da página.
+- Cada página tem um `<h1>` (o nome; na 404, o número) e cada seção um `<h2>` (a
+  `SectionLabel`).
+- O seletor de tema é um `role="group"` de botões com `aria-pressed` e o nome do
+  tema em `aria-label`; não há palavra na tela, só as amostras. Pelo teclado, o
+  losango nasce da amostra (o clique de teclado não tem coordenada).
 
 ### Verificação visual
 
@@ -191,17 +314,31 @@ ponteiro não se verifica com um screenshot parado**: o Playwright move o mouse 
 verdade (`page.mouse.move` em passos, `waitForTimeout(16)`), rola com
 `page.mouse.wheel` (as entradas são por viewport) e passa o mouse nas linhas.
 
-Instale o Playwright fora do projeto, num diretório temporário. Capture: hero em
-repouso e com gesto, a página inteira depois de rolar, uma linha de trabalho em
-hover e aberta, o contato, `/en`, uma viewport de celular e `reducedMotion:
-"reduce"`. **Os dois últimos são os caminhos onde o hero troca de comportamento** —
-foi o de movimento reduzido que pegou o nome fora de escala, e o celular que pegou
-o nome pequeno demais em duas linhas.
+Instale o Playwright fora do projeto, num diretório temporário. Para a malha em
+WebGL, lance o Chromium com `--use-gl=angle --ignore-gpu-blocklist`. Capture: hero
+em repouso e com gesto (a malha precisa acender onde o mouse passou), a página
+inteira depois de rolar, uma linha de trabalho em hover e aberta, o contato, `/en`,
+**os quatro temas** (inclusive um quadro no meio da troca, para ver o losango), o
+Konami, os sete cliques no quadrado, uma URL qualquer (404), uma viewport de celular
+e `reducedMotion: "reduce"`. **Os dois últimos são os caminhos onde o hero troca de
+comportamento** — foi o de movimento reduzido que pegou o nome fora de escala, e o
+celular que pegou o nome pequeno demais em duas linhas e o "EN" fora da tela.
+
+Navegue **duas vezes** na mesma aba (`/` → `/` ou `/` → `/en`) e escute
+`pageerror`: o erro de hidratação do script do `<head>` só aparecia na segunda
+navegação, e de forma intermitente.
+
+Na captura de página inteira, elementos `fixed` (header, placa da troca de
+língua) são desenhados relativos à primeira viewport e aparecem no meio da
+página. É artefato da captura, não da página — confira no viewport normal.
 
 Ao subir `next start` para testar, confira se não há um servidor antigo na mesma
 porta: ele serve o build anterior contra o `.next` novo e devolve 500 nos chunks.
 
 ### Configurações
+
+- `experimental.globalNotFound` no `next.config.ts`: é o que liga a 404 global (ver
+  "Easter eggs").
 
 - Path alias `@/*` para a raiz
 - `cn()` em `lib/utils.ts` para mesclar classes

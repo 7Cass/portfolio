@@ -4,10 +4,13 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motio
 import { useEffect, useState } from "react"
 import { EASE } from "@/lib/motion"
 import { onPointerMove, pointer, trackPointer, useFinePointer } from "@/lib/pointer"
+import { cn } from "@/lib/utils"
 
 const INTERACTIVE = "a[href], button, [role='button'], summary, label"
 
 interface CursorState {
+  /** Sobre uma superfície do sinal (`data-surface="signal"`): desenha em signal-ink. */
+  signal: boolean
   label: string | null
   hovering: boolean
   pressed: boolean
@@ -28,6 +31,7 @@ interface CursorState {
 export function Cursor() {
   const enabled = useFinePointer()
   const [state, setState] = useState<CursorState>({
+    signal: false,
     label: null,
     hovering: false,
     pressed: false,
@@ -58,7 +62,12 @@ export function Cursor() {
       const labelled = target?.closest?.<HTMLElement>("[data-cursor]")
       const label = labelled?.dataset.cursor ?? null
       const hovering = Boolean(labelled) || Boolean(target?.closest?.(INTERACTIVE))
-      setState((s) => (s.label === label && s.hovering === hovering ? s : { ...s, label, hovering }))
+      // A tinta do cursor não tem contrato contra o sinal: no tema Laranja
+      // os dois são o mesmo preto e o cursor sumia no contato inteiro.
+      const signal = Boolean(target?.closest?.("[data-surface='signal']"))
+      setState((s) =>
+        s.label === label && s.hovering === hovering && s.signal === signal ? s : { ...s, label, hovering, signal }
+      )
     }
     const onDown = () => setState((s) => ({ ...s, pressed: true }))
     const onUp = () => setState((s) => ({ ...s, pressed: false }))
@@ -90,7 +99,7 @@ export function Cursor() {
 
   if (!enabled) return null
 
-  const { label, hovering, pressed, inside } = state
+  const { label, hovering, pressed, inside, signal } = state
   const ring = hovering && !label
 
   return (
@@ -104,7 +113,7 @@ export function Cursor() {
             rotate: pressed ? 45 : 0,
           }}
           transition={{ duration: 0.3, ease: EASE }}
-          className="-ml-[5px] -mt-[5px] h-[10px] w-[10px] bg-ink"
+          className={cn("-ml-[5px] -mt-[5px] h-[10px] w-[10px]", signal ? "bg-signal-ink" : "bg-ink")}
         />
       </motion.div>
 
@@ -123,8 +132,11 @@ export function Cursor() {
           transition={{ duration: 0.45, ease: EASE }}
           className={
             label
-              ? "flex -translate-x-1/2 -translate-y-1/2 items-center bg-ink px-3.5 text-paper"
-              : "-translate-x-1/2 -translate-y-1/2 border border-ink"
+              ? cn(
+                  "flex -translate-x-1/2 -translate-y-1/2 items-center px-3.5",
+                  signal ? "bg-signal-ink text-signal" : "bg-ink text-paper"
+                )
+              : cn("-translate-x-1/2 -translate-y-1/2 border", signal ? "border-signal-ink" : "border-ink")
           }
         >
           <AnimatePresence mode="wait">
