@@ -3,41 +3,40 @@
 import { useEffect } from "react"
 import type Lenis from "lenis"
 
-export function SmoothScroll({ children }: { children: React.ReactNode }) {
+/**
+ * Rolagem amortecida, com âncoras: os links `#secao` passam pelo Lenis em vez
+ * de saltar. Desligada com movimento reduzido — rolagem com inércia é
+ * justamente o tipo de movimento que essa preferência pede para tirar.
+ */
+export function SmoothScroll() {
   useEffect(() => {
-    let lenisInstance: Lenis | null = null
-    let rafId = 0
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    let instance: Lenis | null = null
+    let frame = 0
     let cancelled = false
 
-    const initLenis = async () => {
-      const LenisCtor = (await import("lenis")).default
-
-      // O import é assíncrono: se o componente desmontar antes dele
-      // resolver, não adianta mais instanciar nada.
+    import("lenis").then(({ default: LenisCtor }) => {
       if (cancelled) return
-
-      lenisInstance = new LenisCtor({
-        duration: 1.2,
+      instance = new LenisCtor({
+        duration: 1.15,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        anchors: { offset: 0 },
       })
-
       const raf = (time: number) => {
-        lenisInstance?.raf(time)
-        rafId = requestAnimationFrame(raf)
+        instance?.raf(time)
+        frame = requestAnimationFrame(raf)
       }
-
-      rafId = requestAnimationFrame(raf)
-    }
-
-    initLenis()
+      frame = requestAnimationFrame(raf)
+    })
 
     return () => {
       cancelled = true
-      cancelAnimationFrame(rafId)
-      lenisInstance?.destroy()
-      lenisInstance = null
+      cancelAnimationFrame(frame)
+      instance?.destroy()
+      instance = null
     }
   }, [])
 
-  return <>{children}</>
+  return null
 }

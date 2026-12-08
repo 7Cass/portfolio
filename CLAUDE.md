@@ -5,9 +5,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Visão Geral
 
 Portfolio pessoal de João Pedro Arruda, desenvolvedor Fullstack. Next.js 16 (App Router),
-React 19, TypeScript, Tailwind CSS v4, Framer Motion e Three.js.
+React 19, TypeScript, Tailwind CSS v4, Framer Motion e Lenis.
 
-O site é **dark-first**, single-page, em português, com uma única cor de destaque.
+O site é **tipografia cinética sobre papel**: um tema claro só, tinta preta e um único
+acento laranja. Não há imagem, cena 3D nem fundo animado — a peça é a letra, e ela
+responde à mão. Single-page, em **português e inglês** (`/` e `/en`).
 
 ## Comandos
 
@@ -15,437 +17,195 @@ O site é **dark-first**, single-page, em português, com uma única cor de dest
 - `npm run build` — build de produção
 - `npm start` — servidor de produção
 - `npm run lint` — ESLint
+- `npm run check:contrast` — valida os contratos de contraste das cores
 
 Não existe suíte de testes. Antes de dar uma tarefa por concluída, rode
-`./node_modules/.bin/tsc --noEmit`, `npm run lint` e `npm run build`.
+`./node_modules/.bin/tsc --noEmit`, `npm run lint`, `npm run check:contrast` e
+`npm run build` — e olhe a tela (ver "Verificação visual").
 
 ## Arquitetura
 
-### Conteúdo
+### Conteúdo e idiomas
 
-**Todo o texto e os dados do site vivem em `data/site.ts`** — trajetória, stack,
-e-mail, perfis e a promessa de resposta. Os componentes não têm copy hardcoded (fora
-de títulos de seção). Para mudar conteúdo, edite esse arquivo, não os componentes.
+**Todo o texto vive em `data/site.ts`, nas duas línguas.** Projetos, trajetória,
+serviços e os textos soltos (`copy.pt` / `copy.en`). Os componentes não têm copy
+própria: recebem `locale` e leem `copy[locale]`. Para mudar uma frase, mude o
+arquivo de dados.
 
-### Camadas
+Os projetos foram escritos a partir dos READMEs dos repositórios públicos do
+GitHub (7Cass). Se um repositório mudar, o texto não muda sozinho.
 
-1. **`app/layout.tsx`** — fontes, metadata/OG, e os wrappers:
-   - `ThemeScript` — script inline no `<head>`, aplica a classe de tema antes da
-     primeira pintura. É só isso: a cor de fundo vem do CSS, não de estilo inline.
-   - `ThemeProvider` — expõe `useTheme()`. Usa `useSyncExternalStore` lendo a classe
-     do `<html>` como fonte da verdade; **não** guarda o tema em estado próprio.
-   - `SmoothScroll` — Lenis, com o rAF cancelado no cleanup.
+**Duas raízes, uma por língua.** `app/(pt)/layout.tsx` e `app/(en)/layout.tsx` são
+root layouts separados porque o `lang` do `<html>` precisa estar certo no HTML
+servido, não corrigido por JS. Os dois montam `components/Shell.tsx` (fontes,
+`<html>`, cursor, Lenis, a placa de troca de idioma). A página é a mesma
+(`components/Home.tsx`) com `locale` diferente.
 
-2. **`app/page.tsx`** — ordem das seções: Hero → Journey → Contact. A
-   página monta duas camadas antes do `<main>`: a `LensLayer` (fixa, `z-0`,
-   atrás de tudo) e o `Cursor`. A superfície 3D do hero **não** fica aqui —
-   ela vive dentro da própria seção.
+Consequência: trocar de língua é navegação de verdade (recarrega). Em vez de
+esconder isso, `LangSwitch` transforma em gesto — uma placa laranja sobe com o
+código da língua, a página troca por baixo, e a placa sai na página nova. A
+saída depende de `WipeScript`, no `<head>`, marcar o `<html>` antes da primeira
+pintura; e a placa (`Wipe`) é renderizada no servidor direto no `<body>` — um
+portal só existiria depois da hidratação, e um `fixed` dentro do header (que anda
+por transform) ficaria preso a ele.
 
-3. **`components/sections/`** — uma seção por arquivo.
+### Seções
 
-4. **`components/ui/`** — primitivas reusáveis:
-   - `RevealText` — revelação palavra a palavra por máscara
-   - `Magnetic` — elemento que segue o cursor
-   - `Scramble` — texto que decodifica ao entrar na viewport
-   - `SectionHead` — etiqueta numerada (quadrado violeta + índice + rótulo)
-   - `SectionIntro` — `SectionHead` + o `<h2>` da seção. **Use ele, não um
-     `<h2>` solto.** Já teve uma coluna de ficha técnica à direita, vinda de um
-     `sectionMeta` em `data/site.ts`, criada só para a metade direita não ficar
-     vazia — as duas saíram. Metade de tela vazia ao lado de um título é
-     respiro; o que não pode ficar vazio é algo que **se repete**, como a linha
-     de uma lista: aí o vazio deixa de ser respiro e vira falha de composição.
-   - `Mark` / `Wordmark` — **a marca, e agora só ela.** Havia duas: uma
-     grade 3x3 com a diagonal acesa (rodapé, favicon, OG) e um monograma
-     "JP" num reticulado 9x7 (header), separadas por um motivo prático —
-     o JP em 32px vira papa. O resultado era um site com dois logotipos.
-     A que ficou é a regra do hero na menor escala que existe: quatro torres
-     de blocos com alturas 1, 2, 3 — e a quarta pula um nível, deixando o
-     bloco de cima solto no ar. É esse bloco que carrega o violeta parado, e
-     é ele que separa a marca de um gráfico de barras: a escada não termina
-     onde a mão alcança. Aparece no header, no rodapé, no favicon
-     (`app/icon.tsx`) e no card social (`app/opengraph-image.tsx`).
+`Header` fixo, e no `<main>`: Hero → faixa (`VelocityMarquee`) → Sobre → Trabalhos →
+Serviços → Trajetória → Contato (com o rodapé dentro). Uma seção por arquivo em
+`components/sections/`.
 
-     A onda é **um** motion value de 0 a 1 do qual cada bloco deriva a
-     própria crista, e a crista faz as duas coisas: levanta o bloco e
-     acende o violeta — a mesma regra dos mil ladrilhos do hero e do
-     abaulamento da lente, com nove blocos. Nove tweens repetindo em
-     paralelo agendavam nove animações para desenhar um gesto que é um. No
-     header o loop só roda com o topo na tela ou com o ponteiro na marca —
-     ele é fixo, e um logotipo pulsando sozinho fica no campo de visão a
-     página inteira e repinta sem parar.
-   - `Cutout` — a laje que o cursor perfura. Uma seção com fundo próprio
-     esconde a lente, que mora numa camada fixa atrás da página. Em vez de
-     rebaixar o fundo (foi assim que apareceu o contraste de 1.04:1), a cor
-     da seção passa para este componente, que abre um furo do tamanho da
-     abertura da lente. Precisa ser **irmão** do conteúdo, com o conteúdo em
-     `relative z-10`: um filho absoluto pinta acima do texto estático do pai.
+### Tipografia
 
-     **Um nó só, sempre o mesmo.** Ele já teve dois `return` — um `<div>` sem
-     máscara e um `motion.div` com — e o `ref` pulava de um para o outro quando
-     `useFinePointer()` resolvia. O `IntersectionObserver` monta uma vez e
-     continuava observando o nó descartado: como `fine` só vira `true` depois
-     da montagem e a seção nasce fora da tela, a única leitura que o observer
-     chegou a fazer foi `false`, o loop de rAF nunca rodou, o raio ficou em 0
-     e o furo nunca abriu. Quem troca é o `style`, não o elemento. Vale para
-     qualquer componente aqui que combine `ref` observado com um portão de
-     ponteiro fino.
+Três famílias, via `next/font/google`, declaradas em `components/Shell.tsx`:
 
-5. **`components/three/`** — as duas cenas 3D: a superfície do hero e a lente.
+- **Anybody** (`font-display`) — títulos. É a fonte variável com a maior faixa de
+  largura do Google Fonts: `wdth` 50–150, `wght` 100–900. É ela que se mexe.
+- **Geist** (`font-sans`) — corpo. Limpa, para o texto longo não competir.
+- **Martian Mono** (`font-mono`) — etiquetas, sempre `text-micro uppercase` com
+  tracking. Também tem eixo de largura.
 
-### O header (`components/Nav.tsx`)
+As variáveis do next/font ficam no `<html>` e o `@theme inline` do `globals.css`
+escreve a referência direto no utilitário.
 
-Marca e nome à esquerda, o relógio de São Paulo no centro, os dois perfis, o
-tema e o único botão à direita. Sem índice de seções: a página tem dois blocos
-e se resolve rolando — um menu para dois destinos é mobília.
+**Eixos como utilitários:** `wdth-*` e `wght-*` escrevem `--wdth`/`--wght`, e a
+classe `.vf` monta o `font-variation-settings` com uma transição de 0.7s. É isso
+que deixa `group-hover:wdth-118` animar sozinho, sem repetir o outro eixo. Use
+`.vf` + os utilitários; não escreva `font-variation-settings` à mão em classe.
 
-- **A barra é de borda a borda, não uma cápsula flutuante.** A cápsula anterior
-  era um objeto a mais pousado sobre a página. A régua de ponta a ponta é a
-  mesma linha que já separa as seções, só que fixa.
-- **O avanço da leitura é essa régua.** Era um `ScrollProgress` próprio, fixo no
-  topo em `z-[60]`, disputando 1px com a borda da barra — o componente não
-  existe mais. Sendo a própria borda que avança, são um elemento só.
-- **O relógio não é enfeite.** O único dado que falta a quem chega é se tem
-  alguém do outro lado agora. Ele começa vazio e só preenche depois de montar:
-  o servidor renderiza no fuso dele e o cliente no de São Paulo, e a diferença
-  seria erro de hidratação. `tnum` segura a largura.
-- O nome recolhe na rolagem por `max-width`, não por `display` — `display` não
-  anima. O `sr-only` por baixo mantém o nome no documento nos dois estados.
-- A laje que desfoca tem o mesmo cuidado de sempre: quem anima é a **opacidade
-  dela inteira**, com o `backdrop-filter` sempre declarado.
+### As três peças cinéticas (`components/kinetic/`)
 
-### Sistema de tema
+**`TypeField`** — letras que incham na direção da mão. É a assinatura do site: o
+nome no hero e o "VAMOS CONVERSAR?" no contato. Perto do ponteiro a letra alarga e
+engorda, longe ela comprime e afina, e a **soma é conservada por linha** — a linha
+não muda de comprimento. Decisões que seguram isso (estão no comentário do
+arquivo, não as desfaça sem ler):
 
-Tokens em `app/globals.css` dentro de `@theme`. **Os valores padrão são os do tema
-escuro**; a classe `.light` sobrescreve. Nomes seguem o namespace do Tailwind v4, então
-`--color-fg-muted` gera `text-fg-muted`, `--text-h2` gera `text-h2`, `--ease-out-expo`
-gera `ease-out-expo`. Use as classes geradas, não `var()` em valor arbitrário.
+1. A influência é calculada contra a **posição de repouso** de cada letra, medida
+   por `offset*` depois do ajuste. Medir a posição viva realimenta o cálculo e a
+   linha treme; medir por `getBoundingClientRect` durante a entrada mede onde a
+   letra está passando (ela sobe por transform), não onde ela mora.
+2. A conservação é por média, e o resto vira um **viés por linha corrigido por
+   medida**: uma leitura de largura por linha no começo do quadro, antes de
+   qualquer escrita.
+3. **Sem mouse, um foco virtual passeia** pelas linhas. No celular o nome respira
+   sozinho — senão metade das visitas nunca veria o efeito.
+4. **Cada linha ocupa a largura inteira**: a fonte é medida a 100px e escalada. Antes
+   disso (SSR) entra uma estimativa em `cqw`.
+5. **`transition-none` nas três camadas** (linha, miolo, letra). O ajuste escreve o
+   tamanho e mede no mesmo instante; com qualquer transição ativa a medida lê o
+   valor antigo. Foi a regra de movimento reduzido (que liga 0.01ms de transição
+   em tudo) que mostrou isso: o nome saía fora de escala só nesse modo.
+6. **A entrada é disparada pelo host, não por letra.** A letra nasce escondida numa
+   linha com `overflow: hidden`, e o IntersectionObserver trata elemento recortado
+   por ancestral como fora da tela — um `whileInView` por letra nunca dispara. Foi
+   assim que o título do contato ficou invisível.
 
-**Cada token tem um contrato de contraste declarado em comentário e validado por
-`npm run check:contrast`.** Rode isso depois de qualquer mudança de cor — o script
-verifica os dois temas e sai com código 1 se algum piso for violado. Ele já pegou
-bordas de botão a 1.94:1 e seções "rebaixadas" a 1.04:1 que passavam despercebidas.
+No hero há **duas composições** (`nameLines` e `nameLinesNarrow`), uma escondida por
+CSS: no celular "JOÃO PEDRO" numa linha só sai pequeno demais. Trocar por media
+query em JS faria a composição pular depois da hidratação. A escondida está em
+`display: none` — fora da árvore de acessibilidade, e com o loop parado porque o
+observer nunca a vê.
 
-**São duas superfícies, e todo token de texto e traço é medido contra as duas:**
-`--color-bg` e `--color-sunken`. A Trajetória roda inteira sobre a laje rebaixada,
-onde o fundo sobe e o piso cai junto — enquanto a validação olhava só para o fundo,
-o label mono dessa seção passava no script com 4.88:1 e chegava na tela com 4.28:1.
-Corolário: **uma seção não pode pintar a laje com alfa.** `bg-sunken/80` faz a
-superfície renderizada não ser a que o script valida, e o piso vira ficção.
+**`UnfoldText`** — o manifesto do Sobre. Cada palavra nasce comprimida e fina e abre
+com a rolagem. Para o parágrafo não refluir, cada palavra **reserva o próprio
+lugar** com uma cópia invisível no desenho final, e a animada corre por cima,
+presa à esquerda. Os dois eixos só crescem, então a animada nunca passa da
+reservada.
 
-#### A marca
+**`VelocityMarquee`** — a faixa entre o hero e o Sobre. A velocidade da rolagem soma à
+dela, a direção acompanha o sentido, e as letras esticam no eixo de largura. A
+posição é em **porcentagem** da trilha (duas cópias, laço em 0–50%): com a largura
+das letras mudando a cada quadro, um laço em pixels pularia na emenda.
 
-O motivo é **um só e se repete em quatro escalas**: o bloco numa grade. Ele é o
-ladrilho da superfície do hero, a malha da lente sob o cursor, a classe
-`.lattice` como textura de fundo, e as quatro torres do `Mark` no favicon e no
-OG. Antes de inventar um enfeite novo, veja se o bloco já resolve.
+### Primitivas (`components/ui/`)
 
-E o gesto também é um só: **a crista levanta o bloco e acende o violeta**. Vale
-para os mil ladrilhos do hero, para o abaulamento da lente e para os nove blocos
-da marca. Destaque aqui é consequência de movimento, não pintura.
+- `Roll` — rótulo que vira letra a letra no hover/foco do `group` em volta. Usado
+  em todo link de texto.
+- `SectionLabel` — `(01) Sobre ———`. A única forma de título pequeno do site.
+- `Magnetic` — puxa o filho na direção do cursor (só mouse).
+- `Clock` — hora de São Paulo, vazia no servidor (`useSyncExternalStore` com
+  snapshot de servidor vazio), senão é erro de hidratação.
 
-Os dois arquivos `app/icon.tsx` e `app/opengraph-image.tsx` geram PNG por
-`next/og`. **Não carregue fonte por `fetch` neles** — a Space Grotesk só viria
-da rede durante o build, e um card bonito não vale um build que quebra offline.
+### Cor (`app/globals.css`)
 
-#### A regra do destaque
+Um tema só. Tokens em `@theme`:
 
-O destaque é **um violeta elétrico, e ele é marca-texto**: existe para ser visto,
-não para acompanhar. `#5341e8` — matiz 246 em HSL, 279 em OKLCH, chroma 0.238.
-**Todo destaque do site mora neste matiz**, e a única coisa que muda entre os
-papéis é a luminância.
+| token | papel |
+| --- | --- |
+| `paper` | fundo. Papel quente, não branco |
+| `paper-deep` | painel aberto de um projeto |
+| `ink` / `ink-soft` / `ink-faint` | texto principal / corpo / etiqueta mono |
+| `rule` / `rule-strong` | divisória decorativa / borda de controle |
+| `signal` | o laranja. **Superfície, não texto**: contato, hover das linhas de trabalho, quadrados |
+| `signal-text` | o mesmo matiz escurecido até passar 4.5 — laranja como texto pequeno |
+| `signal-ink` | texto sobre o laranja (é a tinta) |
 
-O site já teve dois antecessores: um lime de marca-texto e um índigo escuro
-amostrado da tela de boot do PlayStation 2. O índigo saiu junto com o hero que o
-justificava — sem aquela cena, ele era só um azul apagado. O que sobrou da
-história não é a referência, é a **restrição**, e ela é o que define o valor:
+**O laranja aparece em pouco lugar, e é isso que faz ele funcionar:** o quadrado do
+header, os separadores da faixa, o hover das linhas de trabalho, a palavra "mão"
+no manifesto, e a seção de contato inteira — a única superfície colorida, no fim.
 
-- branco sobre o preenchimento, piso 6:1 → o violeta não pode ser mais claro;
-- o preenchimento contra o fundo, piso 3:1 → e não pode ser mais escuro.
+**Cada cor tem um contrato validado por `npm run check:contrast`**, medido contra a
+superfície onde ela de fato aparece (papel, painel aberto, laranja). O script já
+pegou a etiqueta "STACK" e a borda dos chips abaixo do piso dentro do painel
+aberto — no papel elas passavam. Mudou uma cor, rode o script.
 
-Hoje ele marca 6.38:1 e 3.16:1. Os dois contratos se empurram, a faixa entre eles
-é estreita, e é ela que decide a chroma: subir mais a saturação derruba um dos
-dois lados. **Não escolha esta cor no olho — mova o valor e rode o script.**
+O `app/opengraph-image.tsx` repete as cores à mão (next/og não lê variável de CSS)
+— se o `globals.css` mudar, mude lá também. **Não carregue fonte por `fetch`** no
+card nem no ícone: a fonte só viria da rede no build, e o build quebraria offline.
 
-| token | escuro | claro | usar em |
-| --- | --- | --- | --- |
-| `--color-accent` | violeta | violeta | preenchimento (botão), sempre com `text-accent-ink` |
-| `--color-accent-ink` | branco | branco | o único texto que assenta sobre o preenchimento |
-| `--color-accent-text` | violeta claro | violeta escuro | destaque como texto |
-| `--color-accent-line` | violeta claro | violeta | traço de 1px, ponto, borda de hover |
-| `--color-emph-*` | texto violeta claro | branco sobre marca violeta | a classe `.emph` |
+### Movimento
 
-O preenchimento é o **único papel que atravessa os dois temas sem mudar de valor**.
-Texto sobre fundo escuro precisa ser claro e texto sobre papel precisa ser escuro —
-essa é a única restrição que a cor não negocia, e é por isso que `accent-text` tem
-dois valores. Não são duas cores: é o mesmo matiz na luminância que cada superfície
-exige.
+Curvas e variants em `lib/motion.ts` (`EASE`, `fadeUp`, `maskUp`, `stagger`,
+`viewport`).
 
-**O preço está no contraste da tinta, e ele é real.** A escada foi lime 16.8:1 →
-gelo 9.6:1 → índigo 6.2:1 → violeta 6.38:1, e o piso do script caiu junto, de 12
-para 9 para **6**. Luminância média não dá 9:1 com nada — nem com tinta, nem com
-papel — e uma cor marcante é de luminância média por definição. 6:1 fica acima de
-AA para qualquer tamanho e de AAA para texto grande; o rótulo do botão é o único
-texto que assenta ali. A tinta é **branco puro**, que vale 0.9 de contraste em
-cima do `--color-fg`.
+- **Dois `opacity` nunca no mesmo nó.** Na lista de trabalhos quem anima a entrada é
+  o `<li>` e quem recua no hover das vizinhas é o `<div>` de dentro.
+- **Nunca `transform`/`opacity` em transição CSS global** — o Framer escreve os dois
+  inline a cada frame.
+- `MotionConfig reducedMotion="user"` (`components/Motion.tsx`) corta transform no
+  Framer todo. O `TypeField` e a faixa param os loops; o Lenis não liga.
+- `lib/pointer.ts` é a fonte única do ponteiro: posição mutável (lida por quadro,
+  nunca estado de React), listeners contados por referência, e `useFinePointer()`
+  como portão de tudo que é gesto de mouse.
 
-O outro lado da tenaz é **`--color-accent` contra `--color-bg`, piso 3**. O
-preenchimento também é uma *superfície* — um botão que não se destaca do fundo é um
-retângulo invisível com texto dentro. É esse piso que impede escurecer o violeta
-para ganhar contraste de tinta: em `#2f3f9e` a tinta subiria para 9:1 e o botão
-sumiria no escuro.
+### Cursor
 
-`.emph` é o realce de marca: mesma marcação, dois tratamentos. No escuro vira texto
-violeta claro; no claro, branco sobre uma marca violeta — o marca-texto passado na
-folha, que é o papel que esta cor tem no site. Use com parcimônia — hoje só em
-"na mão." no hero.
-
-**A marca é uma camada atrás do texto (`::before` com `z-index: -1`), não o
-`background` do inline.** O fundo de um inline cobre a caixa de conteúdo inteira da
-fonte, bem mais alta que as letras num display, então era preciso recortá-la com
-paradas de gradiente — e com `leading-[0.85]` no h1 as duas exigências não cabiam
-juntas: parada em 16% cortava o til de "na mão.", parada em 12% cabia o til e a
-faixa passava por cima da cedilha de "operação", na linha de cima. Nenhum valor
-resolve os dois. Em português, com essa entrelinha, a faixa que cabe o acento
-**precisa** invadir a linha anterior — o que estava errado era a ordem de pintura.
-Atrás do texto, ela invade sem consequência.
-
-A altura da faixa, porém, ainda era a caixa inteira, e uma laje dessa altura com
-uma cor saturada briga com o título em vez de marcá-lo. Hoje ela é `top: 0.12em`
-(a altura do til de "na mão." com folga) e `bottom: 0.17em` (poda a descendente
-vazia). O que sobra é um traço de marca-texto: um pouco acima das maiúsculas, um
-pouco abaixo da base.
-
-Os tokens `--field-base` / `--field-accent` / `--field-glow` (a superfície do hero),
-`--field-veil` / `--field-veil-soft` (a névoa de ambiente em CSS) e `--lens-base` /
-`--lens-accent` (reticulado da lente) ficam fora do `@theme` — são lidos por JS ou
-entram em `color-mix`, e nenhum deles vira utilitário.
-
-`--field-base` é o ladrilho **em repouso** e `--field-accent` é o ladrilho **na
-crista**, e a relação entre os dois inverte com o tema. No escuro a crista é luz:
-quase branca, com o material em blending aditivo, e o que se vê é o brilho. No
-papel a crista é tinta: o repouso é um cinza-violeta que mal se separa da folha e
-a onda pinta violeta cheio por cima. Trocar um pelo outro entre os temas não é
-ajuste de gosto — é o que mantém a mesma cena legível nas duas superfícies.
-
-`--field-glow` é o halo que segue o ponteiro (só no escuro) e a base da névoa de
-ambiente; `--field-veil*` é a força dessa névoa, que é um token justamente porque
-não pode ser a mesma nos dois temas: sobre papel, a mesma opacidade vira uma
-mancha lavanda que lê como gradiente de CSS. A lente pede mais peso que a
-superfície: é traço de 1px visto por um recorte pequeno.
-
-**Aqui o contrato do script não prova nada.** Estes são a cor de *entrada* do
-shader; o que chega na tela passa por alfa de repouso (~0.14), blending e névoa.
-O piso no script é sanidade — **quem decide é o screenshot**, nos dois temas.
-
-### Animações
-
-Curvas e variants compartilhadas em `lib/motion.ts` (`EASE`, `fadeUp`, `maskUp`,
-`stagger`, `viewport`). Prefira reusar a compor variants novas por componente.
-
-**Dois `opacity` nunca no mesmo nó.** O elemento que carrega a variant de entrada
-(`fadeUp`) e o que carrega qualquer outra opacidade — realce de hover, densidade
-fixa em `style` — **não podem ser o mesmo**: os dois escrevem a mesma propriedade e
-o Framer ganha. Já custou duas vezes, na lista de projetos (o irmão sob o cursor não
-apagava os outros) e na placa dessa lista, onde a densidade por célula vinha de
-`style={{ opacity }}` no nó que animava a entrada: toda célula terminava em 1 e a
-composição chapava. O pai anima, o filho carrega a opacidade estática.
-
-**`backdrop-filter` não interpola de `none` para `blur()`.** A barra fixa só
-desfoca depois de rolar: quem anima é a opacidade da laje inteira, com o blur
-sempre declarado, e não cada propriedade separada. Transicionando o filtro, o
-desfoque entrava de estalo no meio de uma transição suave de cor.
-
-**Nunca coloque `transform` ou `opacity` numa transition CSS global.** O Framer Motion
-escreve as duas inline a cada frame e uma transition do browser por cima trava a
-animação. A regra global em `globals.css` cobre só cor/borda/fill.
-
-### O ponteiro (`lib/pointer.ts`)
-
-Uma fonte só para posição e estado do ponteiro, com os listeners de janela
-contados por referência — por mais consumidores que existam, há **um** conjunto
-de listeners. O anel do cursor e a abertura da lente são a mesma coisa na tela;
-duas leituras independentes do mesmo evento saem de sincronia no primeiro frame
-em que uma re-renderiza e a outra não.
-
-- `pointerPosition` é um objeto **mutável**, lido uma vez por frame dentro de um
-  loop de render. Virar estado de React daria um re-render por movimento do mouse.
-- `usePointerState()` (`useSyncExternalStore`) entrega só o estado discreto:
-  `hovering`, `label`, `pressed`, `inside`.
-- `useFinePointer()` é o portão de tudo que é gesto de mouse: cursor e lente só
-  existem em ponteiro fino, com hover e sem `prefers-reduced-motion`.
-
-`lib/lens.ts` guarda as medidas da abertura (`apertureFor`) e `lensFocus`, a
-posição já amortecida que o `Lattice` publica a cada frame. Quem precisa recortar
-algo no mesmo lugar lê dali — refazer o amortecimento no consumidor daria dois
-valores por frame, e um furo que não coincide com o desenho é pior que nenhum.
-
-### Three.js (`components/three/`)
-
-São **duas** cenas, e elas nunca dividem a tela. A superfície do hero é peça de
-abertura e dura uma tela; da Trajetória para baixo quem manda é o texto, e um
-fundo animado permanente competiria com ele a leitura inteira — por isso o 3D
-deixa de ser cenário e vira gesto. As opacidades das duas camadas estão calibradas para a
-troca acontecer com folga (cena zerada em ~0.6vh, lente entrando em ~0.62vh):
-**se mexer numa, confira a outra**.
-
-**O hero é uma superfície, não uma cena.** Em repouso é uma malha de ladrilhos
-que quase não se vê; cada movimento do ponteiro escreve uma onda que atravessa
-ela inteira. O que o visitante vê na primeira tela não é uma animação rodando, é
-a própria mão dele. Mora dentro do `<section>` do Hero, não atrás da página.
-
-A versão anterior era o oposto: a tela de boot do PlayStation 2, com torres
-girando, névoa volumétrica e três cometas. Era **cena** — tinha assunto próprio,
-pedia para ser assistida e disputava o hero com o título. O que ficou daquilo é
-só o bloco numa grade; o resto saiu com ela, cometas inclusive. Não volte com uma
-peça que se assiste: aqui o fundo é um instrumento.
-
-- `FieldCanvas` — só no cliente (`dynamic` com `ssr: false`). Concentra as
-  proteções: WebGL, `prefers-reduced-motion`, célula maior no mobile,
-  `IntersectionObserver` que para o loop quando a seção sai da tela e
-  `visibilitychange`. A posição do ponteiro é convertida contra o retângulo da
-  **seção**, não contra a janela: o hero sobe com a rolagem e a onda seguiria
-  deslocada do cursor.
-- **Sem WebGL, ou com movimento reduzido, não existe canvas nenhum** — entra uma
-  textura parada em CSS com o mesmo passo. O caminho antigo mantinha o canvas
-  vivo em `frameloop="demand"` e falhava duas vezes: congelava no primeiro
-  desenho, feito antes de o canvas ter o tamanho final (sobrava um punhado de
-  ladrilhos gigantes no meio da tela), e uma troca de tema não repintava nada,
-  porque ninguém pedia quadro novo. **Uma cena que não anima não precisa de um
-  renderizador.**
-- `Field` — um `InstancedBufferGeometry` (uma draw call) com ~700 ladrilhos. O
-  quadro escreve **só uniforms**: dez `vec4` de emissor, o ponteiro e o tempo.
-  Recompor matriz por instância, como a versão das torres fazia com 56 blocos,
-  não escala para este número.
-- A câmera olha **de frente** — sem ângulo e sem horizonte. Qualquer inclinação
-  transformaria a superfície em chão, e chão pede sombra, escala e perspectiva
-  que esta malha não tem.
-
-Nove decisões fazem isso ser uma superfície viva e não um protetor de tela:
-
-1. **A onda é calculada, não simulada.** Não há buffer de alturas nem ping-pong
-   de textura: cada emissor é `vec4(x, y, nascimento, força)` e o vertex shader
-   avalia o anel a partir da idade — gaussiana caminhando para fora, vezes o
-   cosseno das cristas, vezes a queda exponencial da vida. Sem estado, o desenho
-   é idêntico em qualquer framerate, e um ladrilho novo que entra por resize já
-   nasce na fase certa da onda que está passando.
-2. **A crista faz as duas coisas**: levanta o ladrilho (escala + z na direção da
-   câmera) e acende o violeta. Nunca uma sem a outra — é o que faz a cor parecer
-   consequência do movimento. E a faixa do realce é **estreita e colada na
-   escala**: com o acendimento só no topo da faixa sobra um estado intermediário,
-   ladrilho grande e apagado, que na tela lê como quadrado sujo.
-3. **O emissor sai por distância percorrida, não por tempo.** Por tempo, o gesto
-   lento cobre o campo de anéis e o rápido sai picotado. Por distância o rastro
-   tem a mesma densidade em qualquer velocidade, e a força vem de quanto se andou
-   entre um emissor e o outro — que é o que dá peso ao gesto rápido.
-4. **O poço do ponteiro é contínuo.** Além dos anéis, o campo levanta sob a mão
-   parada. Sem ele a malha só responde a velocidade e o ponteiro parado não
-   existe: a interface morre entre um gesto e outro.
-5. **Três fontes de onda, e só uma é automática.** O golpe de abertura (uma vez,
-   meio segundo depois do primeiro quadro, enquanto o título ainda se revela — a
-   primeira impressão não pode depender de o visitante ter movido o mouse); o
-   gesto (rastro e clique); e o pulso de ocioso. O pulso **espera o gesto
-   terminar**: sorteado no meio de um movimento, ele não lê como vida, lê como
-   ruído em cima do que a pessoa está fazendo. Ele existe pelo toque — no celular
-   não há ponteiro, e um campo que só responde ao mouse seria um retângulo vazio
-   em metade das visitas.
-6. **O blending muda com o tema.** Aditivo no escuro, onde a crista é luz e o que
-   se vê é a soma; normal no papel, onde ela é tinta. Somar luz sobre papel
-   branco não produz nada — é a mesma razão pela qual `--field-accent` é quase
-   branco num tema e violeta escuro no outro.
-7. **O repouso não é uniforme.** Cada ladrilho carrega um peso próprio sorteado
-   uma vez (`aSeed`). Mil quadrados no mesmo alfa leem como textura de CSS; com a
-   variação leem como material. A crista ignora o sorteio: a onda precisa chegar
-   inteira em todo mundo.
-8. **A célula é medida em pixels, não em unidades de mundo.** O passo sai de
-   `cell / size.height * viewport.height`, senão a malha engrossa no monitor
-   grande e vira poeira no pequeno. Mudou o viewport, a geometria é reconstruída
-   — e a antiga tem de ser descartada (`geometry.dispose()`).
-9. **`depthWrite: false` e `transparent`.** São ladrilhos translúcidos que se
-   somam; com escrita de profundidade, um ladrilho levantado recortaria o vizinho
-   e a onda ganharia uma borda dura que ela não tem.
-
-**A lente** — o reticulado que existe atrás da página inteira e só aparece dentro
-do furo que o cursor abre:
-
-- `LensCanvas` — camada fixa em `z-0`, atrás do `<main>`. Liga depois do hero e
-  para o render loop com a aba em segundo plano.
-- `Lattice` — três planos de reticulado em profundidades diferentes, num único
-  `LineSegments` (uma draw call). Cada linha é subdividida célula a célula: um
-  segmento de ponta a ponta ficaria reto sob o abaulamento, que acontece no vértice.
-- **O recorte é no fragment shader, não em CSS.** `mask-image` animado repinta a
-  camada inteira a cada frame; `gl_FragCoord` contra a posição do ponteiro é de graça.
-  Lembre que `gl_FragCoord` está em pixels de framebuffer (multiplique por `dpr`) e
-  conta de baixo para cima.
-- A largura do abaulamento acompanha o raio da abertura (`uFocus`). É a mesma lente
-  que abre o furo e amplia o que está dentro dele; com largura fixa, crescer a
-  abertura só revelaria mais reticulado reto.
-- **O r3f não guarda o objeto que você passa em `uniforms`** — ele copia os valores
-  para dentro do material. Mutar o objeto do `useMemo` não chega na GPU, e o sintoma
-  é um shader que compila, roda e simplesmente ignora o cursor. Escreva sempre em
-  `material.current.uniforms`, com uma ref no `<shaderMaterial>`.
-- O violeta fica só na crista do abaulamento, não no furo inteiro: a regra do destaque
-  vale aqui também.
+`components/Cursor.tsx`. Um quadrado de tinta; vira anel sobre algo clicável e
+etiqueta sobre `data-cursor="Abrir"`. Só em ponteiro fino sem movimento reduzido, e
+o nativo só some depois de montar. **O rótulo nunca é a única pista de uma ação**:
+ele não existe no toque.
 
 ### Acessibilidade
 
-- Texto animado caractere/palavra a palavra precisa de um irmão `sr-only` com o texto
-  completo, e os fragmentos animados com `aria-hidden`. `aria-label` num `<span>` sem
-  role não é anunciado de forma confiável.
-- O preflight do Tailwind remove `list-style`, o que faz o VoiceOver descartar a
-  semântica de lista. `<ul>`/`<ol>` de conteúdo levam `role="list"`.
-- O cursor customizado só liga em ponteiro fino sem `prefers-reduced-motion`, e só
-  esconde o cursor nativo depois de montar. Qualquer elemento pode pedir um
-  rótulo com `data-cursor="Abrir"`: o anel vira um disco violeta com a palavra
-  dentro. É por isso que não existe legenda solta do tipo "clique para abrir"
-  na página — quem diz o que o clique faz é o cursor. Como é só ponteiro fino,
-  **o rótulo nunca pode ser a única pista** de uma ação.
-- A lente passa pelo mesmo portão e é puramente decorativa (`aria-hidden`). No
-  toque e com movimento reduzido ela simplesmente não monta — nenhuma informação
-  do site depende de vê-la, e a seção rebaixada continua com a laje inteira.
+- Texto partido em letras/palavras tem o texto inteiro num `sr-only` e os pedaços
+  em `aria-hidden`.
+- `<ul>`/`<ol>` de conteúdo levam `role="list"` (o preflight tira o `list-style`).
+- As linhas de trabalho são `<button aria-expanded aria-controls>` dentro de `<h3>`.
+- "Pular para o conteúdo" é o primeiro foco da página.
 
 ### Verificação visual
 
-Build e lint passando não provam que a tela está certa — duas rodadas de bugs de
-contraste passaram por eles.
+Build e lint passando não provam que a tela está certa. **Um site que reage ao
+ponteiro não se verifica com um screenshot parado**: o Playwright move o mouse de
+verdade (`page.mouse.move` em passos, `waitForTimeout(16)`), rola com
+`page.mouse.wheel` (as entradas são por viewport) e passa o mouse nas linhas.
 
-**Um fundo que reage ao ponteiro não se verifica com um screenshot parado.** O
-Playwright move o mouse de verdade (`page.mouse.move` em passos curtos, com
-`waitForTimeout(16)` entre eles) e clica — é assim que se vê o rastro, o poço e o
-pulso. Um único `screenshot()` depois do load só mostra a malha em repouso, que é
-justamente o estado em que nenhum bug de onda aparece.
+Instale o Playwright fora do projeto, num diretório temporário. Capture: hero em
+repouso e com gesto, a página inteira depois de rolar, uma linha de trabalho em
+hover e aberta, o contato, `/en`, uma viewport de celular e `reducedMotion:
+"reduce"`. **Os dois últimos são os caminhos onde o hero troca de comportamento** —
+foi o de movimento reduzido que pegou o nome fora de escala, e o celular que pegou
+o nome pequeno demais em duas linhas.
 
-Vale a pena capturar quatro estados: repouso, gesto, clique e o golpe de abertura
-(screenshot ~1s depois do load). Foi comparando o quadro de abertura com o de
-repouso que apareceu o ladrilho "grande e apagado", e foi o teste com
-`reducedMotion: "reduce"` que pegou o canvas congelado no primeiro desenho.
-
-Instale o Playwright fora do projeto, num diretório temporário, para não sujar o
-`package.json`:
-
-```js
-const page = await browser.newPage({
-  viewport: { width: 1440, height: 900 },
-  deviceScaleFactor: 2,
-  colorScheme: "light",      // ou "dark"
-})
-await page.addInitScript((t) => localStorage.setItem("theme", t), "light")
-await page.goto("http://localhost:3000/", { waitUntil: "load" })
-await page.waitForTimeout(3500)   // animações de entrada + frames do 3D
-```
-
-Cuidados:
-- **Sempre confira os dois temas.** Quase todo bug de cor apareceu só em um.
-- Confira também `reducedMotion: "reduce"` e uma viewport de celular: são os dois
-  caminhos onde o hero troca de implementação, e nenhum dos dois aparece no
-  desenvolvimento normal.
-- Não use `chrome --headless --virtual-time-budget`: ele nunca termina, porque o
-  `requestAnimationFrame` do three.js e o marquee infinito não deixam o tempo virtual
-  avançar.
-- Se a página sair com fonte serifada e links azuis, o `@import "tailwindcss"` sumiu
-  do topo do `globals.css`.
+Ao subir `next start` para testar, confira se não há um servidor antigo na mesma
+porta: ele serve o build anterior contra o `.next` novo e devolve 500 nos chunks.
 
 ### Configurações
 
 - Path alias `@/*` para a raiz
-- Fontes: Space Grotesk (display) e JetBrains Mono (mono) via `next/font/google`
 - `cn()` em `lib/utils.ts` para mesclar classes
+- `metadataBase` vem de `VERCEL_PROJECT_PRODUCTION_URL` no build (`lib/metadata.ts`);
+  fixar um domínio já quebrou o card social uma vez
+- `engines.node >= 20.9` no `package.json`: a Vercel do projeto vinha de 2023 com
+  Node antigo no painel, e o campo tem precedência sobre ele

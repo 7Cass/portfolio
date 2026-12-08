@@ -1,95 +1,141 @@
 "use client"
 
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { EASE } from "@/lib/motion"
-import {
-  subscribePointerMove,
-  trackPointer,
-  useFinePointer,
-  usePointerState,
-} from "@/lib/pointer"
+import { onPointerMove, pointer, trackPointer, useFinePointer } from "@/lib/pointer"
+
+const INTERACTIVE = "a[href], button, [role='button'], summary, label"
+
+interface CursorState {
+  label: string | null
+  hovering: boolean
+  pressed: boolean
+  inside: boolean
+}
 
 /**
- * Cursor customizado: um ponto que acompanha direto e um anel que atrasa.
- * O cursor nativo so e escondido depois que este monta — se o JS falhar,
- * o usuario continua com um ponteiro visivel.
+ * O cursor: um quadrado de tinta — a mesma peça que separa os itens da faixa.
  *
- * Elementos podem pedir um rotulo com `data-cursor="Abrir"`. O anel vira um
- * disco violeta com a palavra dentro: e o cursor que diz o que o clique faz,
- * entao a interface nao precisa de uma legenda solta na pagina.
+ * Sobre algo clicável ele abre num anel; sobre um elemento com
+ * `data-cursor="Abrir"` vira uma etiqueta com a palavra. É o cursor que diz o
+ * que o clique faz, então a página não precisa de legenda solta — mas como
+ * ele só existe em mouse, o rótulo nunca é a única pista de uma ação.
  *
- * O anel e a borda visivel da lente: a `LensCanvas` le o mesmo estado daqui
- * (`lib/pointer`) e abre a abertura no mesmo ponto, com o mesmo atraso.
+ * O nativo só some depois que este monta (`has-cursor`): se o JS falhar, o
+ * ponteiro continua lá.
  */
 export function Cursor() {
   const enabled = useFinePointer()
-  const { hovering, label, pressed, inside } = usePointerState()
+  const [state, setState] = useState<CursorState>({
+    label: null,
+    hovering: false,
+    pressed: false,
+    inside: false,
+  })
 
   const x = useMotionValue(-100)
   const y = useMotionValue(-100)
-  const ringX = useSpring(x, { stiffness: 220, damping: 26, mass: 0.5 })
-  const ringY = useSpring(y, { stiffness: 220, damping: 26, mass: 0.5 })
+  const sx = useSpring(x, { stiffness: 900, damping: 60, mass: 0.3 })
+  const sy = useSpring(y, { stiffness: 900, damping: 60, mass: 0.3 })
+  const rx = useSpring(x, { stiffness: 260, damping: 28, mass: 0.6 })
+  const ry = useSpring(y, { stiffness: 260, damping: 28, mass: 0.6 })
 
   useEffect(() => {
     if (!enabled) return
-
-    document.documentElement.classList.add("has-cursor")
+    const root = document.documentElement
+    root.classList.add("has-cursor")
     const stop = trackPointer()
-    const unsubscribe = subscribePointerMove((px, py) => {
+
+    const unsubscribe = onPointerMove((px, py) => {
       x.set(px)
       y.set(py)
+      setState((s) => (s.inside ? s : { ...s, inside: true }))
     })
 
+    const onOver = (event: PointerEvent) => {
+      const target = event.target as Element | null
+      const labelled = target?.closest?.<HTMLElement>("[data-cursor]")
+      const label = labelled?.dataset.cursor ?? null
+      const hovering = Boolean(labelled) || Boolean(target?.closest?.(INTERACTIVE))
+      setState((s) => (s.label === label && s.hovering === hovering ? s : { ...s, label, hovering }))
+    }
+    const onDown = () => setState((s) => ({ ...s, pressed: true }))
+    const onUp = () => setState((s) => ({ ...s, pressed: false }))
+    const onOut = (event: PointerEvent) => {
+      if (!event.relatedTarget) setState((s) => ({ ...s, inside: false }))
+    }
+
+    window.addEventListener("pointerover", onOver, { passive: true })
+    window.addEventListener("pointerdown", onDown, { passive: true })
+    window.addEventListener("pointerup", onUp, { passive: true })
+    window.addEventListener("pointerout", onOut, { passive: true })
+
+    // Se o ponteiro já estava na página antes de montar.
+    if (pointer.inside) {
+      x.set(pointer.x)
+      y.set(pointer.y)
+    }
+
     return () => {
-      document.documentElement.classList.remove("has-cursor")
+      root.classList.remove("has-cursor")
       unsubscribe()
       stop()
+      window.removeEventListener("pointerover", onOver)
+      window.removeEventListener("pointerdown", onDown)
+      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointerout", onOut)
     }
   }, [enabled, x, y])
 
   if (!enabled) return null
 
-  const size = label ? 74 : hovering ? 44 : 26
+  const { label, hovering, pressed, inside } = state
+  const ring = hovering && !label
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[70]">
-      <motion.div
-        style={{ x, y }}
-        animate={{ opacity: label || !inside ? 0 : 1, scale: pressed ? 1.9 : 1 }}
-        transition={{ duration: 0.2 }}
-        className="absolute -ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-accent-line"
-      />
-
-      {/* Dois niveis de proposito: o de fora carrega x/y do Framer, o de
-          dentro carrega o translate do CSS. Num elemento so eles brigariam
-          pela mesma propriedade transform. */}
-      <motion.div style={{ x: ringX, y: ringY }} className="absolute top-0 left-0">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[80]">
+      {/* O ponto. Some quando vira etiqueta ou anel. */}
+      <motion.div style={{ x: sx, y: sy }} className="absolute top-0 left-0">
         <motion.div
           initial={false}
           animate={{
-            width: size * (pressed ? 0.82 : 1),
-            height: size * (pressed ? 0.82 : 1),
-            opacity: !inside ? 0 : hovering ? 1 : 0.5,
+            scale: !inside || label || ring ? 0 : pressed ? 0.6 : 1,
+            rotate: pressed ? 45 : 0,
           }}
-          transition={{ duration: 0.34, ease: EASE }}
-          className="relative grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-accent-line"
+          transition={{ duration: 0.3, ease: EASE }}
+          className="-ml-[5px] -mt-[5px] h-[10px] w-[10px] bg-ink"
+        />
+      </motion.div>
+
+      {/* O anel e a etiqueta seguem com atraso: o ponto é a mão, o anel é o
+          rastro dela. */}
+      <motion.div style={{ x: rx, y: ry }} className="absolute top-0 left-0">
+        <motion.div
+          initial={false}
+          animate={{
+            width: label ? "auto" : ring ? 58 : 0,
+            height: label ? 34 : ring ? 58 : 0,
+            borderRadius: label ? 2 : 999,
+            opacity: inside && (label || ring) ? 1 : 0,
+            scale: pressed ? 0.86 : 1,
+          }}
+          transition={{ duration: 0.45, ease: EASE }}
+          className={
+            label
+              ? "flex -translate-x-1/2 -translate-y-1/2 items-center bg-ink px-3.5 text-paper"
+              : "-translate-x-1/2 -translate-y-1/2 border border-ink"
+          }
         >
-          <motion.span
-            initial={false}
-            animate={{ opacity: label ? 1 : 0 }}
-            transition={{ duration: 0.2 }}
-            className="absolute inset-0 rounded-full bg-accent"
-          />
           <AnimatePresence mode="wait">
             {label && (
               <motion.span
                 key={label}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.18 }}
-                className="relative font-mono text-[0.6rem] uppercase tracking-[0.12em] text-accent-ink"
+                initial={{ y: 10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -10, opacity: 0 }}
+                transition={{ duration: 0.25, ease: EASE }}
+                className="block font-mono text-micro whitespace-nowrap uppercase tracking-[0.14em]"
               >
                 {label}
               </motion.span>
