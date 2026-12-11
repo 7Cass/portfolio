@@ -5,18 +5,29 @@ This file provides guidance to coding agents working in this repository.
 ## Visão Geral
 
 Portfolio pessoal de João Pedro Arruda, desenvolvedor Fullstack. Next.js 16 (App Router),
-React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lenis e WebGL2 cru (sem
-three.js).
+React 19, TypeScript e Tailwind CSS v4 — sem biblioteca de animação, sem fonte baixada.
 
-O site é **tipografia cinética sobre papel**: tinta, papel e um único acento. A peça
-é a letra, e ela responde à mão; atrás do nome, no hero, uma malha de ladrilhos em
-WebGL ondula com o mesmo gesto. Single-page, em **português e inglês** (`/` e `/en`),
-com **quatro temas** (Papel, Tinta, Laranja e Cianotipia, o escondido).
+O site é **um desktop no estilo do Windows XP** (tema Luna), o "JP XP": boot, tela de
+boas-vindas, área de trabalho com ícones, janelas que arrastam, barra de tarefas, menu
+Iniciar. O conteúdo do portfólio são os apps. Em **português e inglês** (`/` e `/en`),
+com **quatro esquemas de cor** (Azul, Verde-oliva, Prateado e Clássico, o escondido).
 
-**Pouco texto é regra, não gosto.** O dono pediu um site de bater o olho: cada
-seção diz uma coisa. Antes de acrescentar uma frase, veja se ela pode ser um gesto
-— e se a informação já aparece em outro lugar (cidade, horário e GitHub já foram
-cortados por repetição).
+**Fiel ao XP, com desenho próprio.** Na rodada de fidelidade (dez/2026) o dono autorizou
+a bandeira de quatro cores no lugar da marca antiga (o quadrado laranja) e um papel de
+parede no espírito da foto da época. O limite: a bandeira é desenhada aqui
+(`lib/flag.ts`), o papel de parede é **pintado por código** (`scripts/wallpaper/paint.html`
+gera `public/wallpaper.jpg`) — não é a foto —, os ícones são SVG próprios, o sistema
+continua se chamando JP XP (nada da palavra "Windows") e não há sons da Microsoft. Os
+jogos do XP (Pinball, Campo Minado, Paciência) entram por iframe, hospedados por
+terceiros, nunca copiados para cá; as versões próprias (Deploy Pinball, Caça-Bugs,
+Klondike) têm regras clássicas e arte daqui — não recrie o visual de um jogo existente.
+
+**Pouco texto é regra, não gosto.** O dono pediu um site de bater o olho. Quase todo
+texto é nome de janela, ícone ou botão; antes de acrescentar uma frase, veja se ela
+pode ser um gesto (abrir, arrastar, clicar no relógio).
+
+As versões anteriores do site estão nos branches `v1`, `v2` e `redesign/kinetic` — e
+aparecem na Lixeira.
 
 ## Comandos
 
@@ -34,315 +45,226 @@ Não existe suíte de testes. Antes de dar uma tarefa por concluída, rode
 
 ### Conteúdo e idiomas
 
-**Todo o texto vive em `data/site.ts`, nas duas línguas.** Projetos, trajetória,
-serviços e os textos soltos (`copy.pt` / `copy.en`). Os componentes não têm copy
-própria: recebem `locale` e leem `copy[locale]`. Para mudar uma frase, mude o
-arquivo de dados.
+**Todo o texto vive em `data/site.ts`, nas duas línguas**: projetos, trajetória, versões
+antigas (Lixeira) e a copy (`copy.pt` / `copy.en`, tipadas pelo mesmo `Copy`). Os
+componentes não têm copy própria: leem `copy[locale]`.
 
-Os projetos foram escritos a partir dos READMEs dos repositórios públicos do
-GitHub (7Cass). Se um repositório mudar, o texto não muda sozinho.
+Os projetos foram escritos a partir dos READMEs dos repositórios públicos do GitHub
+(7Cass). Se um repositório mudar, o texto não muda sozinho.
 
-**Duas raízes, uma por língua.** `app/(pt)/layout.tsx` e `app/(en)/layout.tsx` são
-root layouts separados porque o `lang` do `<html>` precisa estar certo no HTML
-servido, não corrigido por JS. Os dois montam `components/Shell.tsx` (fontes,
-`<html>`, cursor, Lenis, a placa de troca de idioma). A página é a mesma
-(`components/Home.tsx`) com `locale` diferente.
+**Duas raízes, uma por língua.** `app/(pt)/layout.tsx` e `app/(en)/layout.tsx` são root
+layouts separados porque o `lang` do `<html>` precisa estar certo no HTML servido. Os
+dois montam `components/Shell.tsx`; a página é `components/Home.tsx` → `xp/Desktop`.
 
-Consequência: trocar de língua é navegação de verdade (recarrega). Em vez de
-esconder isso, `LangSwitch` transforma em gesto — uma placa laranja sobe com o
-código da língua, a página troca por baixo, e a placa sai na página nova. A
-saída depende de `WipeScript`, no `<head>`, marcar o `<html>` antes da primeira
-pintura; e a placa (`Wipe`) é renderizada no servidor direto no `<body>` — um
-portal só existiria depois da hidratação, e um `fixed` dentro do header (que anda
-por transform) ficaria preso a ele.
+Trocar de língua (o "PT"/"EN" na bandeja, ou o menu Iniciar) é navegação de verdade —
+mas as janelas abertas vão junto: `Desktop` guarda a lista no `sessionStorage`
+(`SESSION_KEY`) e a página nova restaura. O script do `<head>` marca `restoring` para a
+janela padrão não piscar antes.
 
-### Seções
+### O desktop (`components/xp/`)
 
-`Header` fixo, e no `<main>`: Hero → faixa (`VelocityMarquee`) → Sobre → Trabalhos →
-Trajetória → Contato (com o rodapé dentro). Uma seção por arquivo em
-`components/sections/`. Não há seção de serviços: a faixa diz o que eu faço.
+- `Desktop.tsx` — fases (`boot → welcome → desktop`, e `standby`, `off`, `bsod`), a lista
+  de janelas (reducer de `wm.tsx`), o balão da bandeja, o diálogo de desligar. Expõe
+  `useDesktop()` (`open`, `dispatch`, `notify`, `setPhase`, `showTurnOff`).
+- `wm.tsx` — o gerenciador de janelas puro. Id da janela = app (+ argumento, para
+  projeto): abrir o que já está aberto traz para a frente. **O foco é derivado** (maior
+  `z` não minimizado), não guardado à parte.
+- `Window.tsx` — moldura, arrastar, redimensionar, minimizar/maximizar/fechar, e o menu
+  de sistema (ícone da barra de título, clique direito no título; dois cliques no ícone
+  fecham). `dialog` no registro deixa só o X (Executar, caixa de erro).
+  - Menus soltos (sistema, barra de tarefas) vão por `DesktopPortal` para dentro da
+    `.xp-desktop`, não da janela: a janela corta o que vaza.
+  - Arrastar escreve `left`/`top` direto no estilo e só manda para o estado no fim.
+  - Minimizar **não desmonta** (o prompt e o e-mail guardam o que tinham); a janela fica
+    `visibility: hidden`.
+  - `x`/`y` nulos = centrada por CSS, igual no servidor e no cliente (sem pulo de
+    hidratação). Só vira número quando a pessoa arrasta ou quando o app abre pelo clique.
+  - Abaixo de 640px toda janela é maximizada pelo CSS e nada arrasta.
+- `apps/` — um app por arquivo, registrados em `apps/registry.tsx` (título, ícone,
+  tamanho, componente):
+  - **Sobre mim** = Propriedades do Sistema (abre sozinho; é o "olá").
+  - **Meus Projetos** = Explorer; selecionar mostra os detalhes no painel azul,
+    abrir leva a **projeto** = navegador de época com a página do projeto (links reais
+    abrem em aba nova; não há iframe — o GitHub não deixa).
+  - **Trajetória** = Gerenciador de Tarefas (o cargo atual "em execução"; finalizar nega;
+    "Nova tarefa..." abre o e-mail).
+  - **Contato** = "Nova mensagem"; Enviar monta um `mailto:`.
+  - **Prompt de comando** — `ajuda`, `sobre`, `projetos`, `contato`, `tema <nome>`,
+    `cls`, `sair`; `format c:` dá tela azul.
+  - **Propriedades de Vídeo** — os esquemas de cor (clique direito na área de trabalho
+    → Propriedades).
+  - **Lixeira** — as versões antigas, cada uma um link para o branch.
+  - **Os jogos do XP por iframe** (`Embedded.tsx`): Pinball (`pinball`, a versão
+    WebAssembly de `alula.github.io/SpaceCadetPinball`), Campo Minado (`mines`, o do
+    98.js) e Paciência (`solitaire`, o Klondike do `0xe1f.github.io`). Nada desses
+    jogos mora aqui; o iframe só existe com a janela aberta (o jogo só baixa quando
+    alguém abre). O Pinball é recortado (`crop`) para esconder a moldura da página de
+    lá e escala no celular; os outros ocupam a janela. Clique num iframe não chega como
+    `pointerdown`: com a janela atrás, uma película transparente cobre o jogo e o
+    primeiro clique a traz para a frente. Sem rede, a janela fica em branco. Com o foco
+    dentro do iframe, os atalhos do site (Ctrl+Esc) não chegam: é do iframe.
+  - **Caça-Bugs** (`bughunt`) — o campo minado próprio, com tema de dev (bugs, marca de
+    breakpoint). `bughunt/engine.ts` é o jogo sem React (primeiro clique nunca perde;
+    acorde no número aberto). A janela acerta o tamanho pelo tabuleiro; no celular a
+    casa é do tamanho que couber. Nível, marcas e recordes no `localStorage`
+    (`xp-bughunt-*`).
+  - **Klondike** (`klondike`) — a paciência própria, baralho desenhado em
+    `klondike/cards.tsx` (verso com a bandeira). `klondike/engine.ts` é o jogo sem
+    React (estado imutável; desfazer é a pilha dos anteriores; pontuação padrão do
+    Klondike). Arrastar, dois cliques sobe para a fundação, clique direito sobe tudo.
+  - **Deploy Pinball** (`deploy`) — a mesa própria, que funciona offline:
+    `apps/pinball/engine.ts` é o jogo inteiro sem React (física em passos
+    de 1/480 s, regras, desenho); `font.ts` é a fonte 5×7 do painel de pontos (fonte de
+    sistema a 7px vira borrão). Pausa quando a janela perde o foco; o teclado vale para
+    a janela toda (clicar no título não tira os flippers da mão). Recorde no
+    `localStorage` (`xp-pinball-best`).
+  - **MSN Messenger** (`Messenger.tsx`, `msn`) — a lista de contatos (o João, sempre
+    Online) e a **conversa** (`chat`). É roteiro: `copy.msn.replies` diz que palavras
+    disparam cada resposta (a primeira que casa vence; `projet*` casa o começo da
+    palavra; a ordem é a prioridade) e, sem nenhuma, vem uma reserva que manda para o
+    e-mail. O botão E-mail monta um `mailto:` com a conversa. Emoticons próprios em
+    `msn/emoticons.tsx` (`:)` vira carinha), sons sintetizados em `msn/sound.ts`
+    (obedecem ao volume). Chamar a atenção sacode a janela (`.is-nudged`).
+  - O aviso do MSN que sobe do canto (`msn/Toast.tsx`, `toast()` do `useDesktop`):
+    "acabou de entrar" uma vez por sessão (`xp-msn-signin`), e "diz:" quando chega
+    mensagem com a conversa atrás. Nesse caso o botão da barra pisca em laranja
+    (`flash()`): pisca até a janela subir acima do `z` que tinha quando pediu atenção.
+  - **Executar** (Iniciar → Executar...) — `cmd`, `pinball`, `taskmgr`, `control`,
+    `winver`, nome de projeto, URL; o resto abre a caixa de erro (`msg`, cujo argumento
+    é o nome digitado).
+- `Menu.tsx` — o menu do XP, com submenus (parar o mouse abre; → e ← no teclado). Serve
+  ao clique direito, à barra de tarefas, ao menu de sistema e às cascatas do Iniciar.
+- `Taskbar.tsx` / `StartMenu.tsx` — Iniciar (também Ctrl+Esc), um botão por janela
+  (clicar na da frente minimiza; clique direito = menu de sistema), clique direito no
+  vazio (cascata, mostrar a área de trabalho), bandeja com idioma, volume (`sound.ts`;
+  o Pinball obedece) e relógio (`useSyncExternalStore`, nada no servidor). O Iniciar
+  tem os fixados (categoria em negrito), os mais usados com ícone grande e as cascatas
+  "Todos os programas" (Acessórios, Jogos, Projetos) e "Documentos recentes".
+- `DesktopIcons.tsx` — um clique seleciona, dois abrem; Enter e toque abrem direto
+  (`event.detail === 0` é teclado). Arrastar move (com Ctrl, soma à seleção); arrastar
+  no vazio, com o botão esquerdo **ou o direito**, desenha o retângulo de seleção.
+  - Até o primeiro arrasto a posição é CSS (grade em colunas, igual no servidor);
+    depois vira `left`/`top`, guardada no `localStorage` (`xp-icons`). "Alinhar à
+    grade" encaixa na casa livre mais perto. Abaixo de 640px é sempre a grade do CSS.
+  - O menu de contexto do mouse abre no `pointerup`, não no `contextmenu`: o retângulo
+    com o botão direito só se resolve ao soltar, e o Chrome dispara `contextmenu` no
+    `pointerdown` num sistema e no `pointerup` em outro. O evento `contextmenu` só abre
+    menu pelo teclado e pelo toque longo.
+- `screens/` — Boot, Welcome, TurnOffDialog, Off/Standby, Bsod. CSS em
+  `app/xp-screens.css`. O hook `useAnyInput` (em `Off.tsx`) fecha telas no `click`, não no
+  `pointerdown` (senão o clique cai no ícone de baixo), com um tempo de carência.
+- `icons.tsx` — todos os ícones, SVG 48×48 originais. **Ids de gradiente por instância
+  (`useId`)**: o Chrome para de pintar um gradiente cujo `<svg>` de origem está em
+  `display: none`. A bandeira (`logo`) vem de `lib/flag.ts`, que o favicon e o card
+  social também usam (e por isso não pode ser `"use client"`).
+- `Wallpaper.tsx` — a imagem `public/wallpaper.jpg`. Para repintar, rode `window.paint()`
+  de `scripts/wallpaper/paint.html` num Chrome/Playwright e salve a data URL (semente
+  fixa: sai sempre igual).
+- `Eggs.tsx` — Konami, título da aba, recado no console.
 
-- **Hero**: o nome, a superfície (`HeroSurface`) atrás e três etiquetas.
-- **Sobre**: uma frase, o manifesto que se desdobra. Sem ficha nem biografia.
-- **Trabalhos**: índice de nomes gigantes; aberta, a ficha é uma frase, a stack e
-  os links.
-- **Trajetória**: período, cargo, empresa.
-- **Contato**: a frase cinética, o e-mail, copiar, e o rodapé de uma linha (o único
-  lugar com GitHub e LinkedIn).
+**O boot** é CSS puro até hidratar, para já correr no HTML do servidor. O script do
+`<head>` (`headScript` em `lib/themes.ts`) marca `booted` no `<html>` quando a aba já
+ligou (`sessionStorage`) ou com movimento reduzido, e `html.booted .xp-boot:not(.is-live)`
+some antes de pintar. Reiniciar (menu ou ligar depois de desligar) monta o boot de novo
+com `is-live`.
 
-O nome no header só entra depois que o do hero sai da tela (no topo seriam dois
-nomes empilhados), e só de `sm` para cima — no celular ele empurrava o "EN" para
-fora.
+**O script do `<head>` mora em `lib/themes.ts`, que não é `"use client"`.** Uma
+constante exportada de um módulo `"use client"` chega a um componente de servidor como
+*referência de cliente*, não como valor: o script inline virava código inválido e a
+segunda navegação hidratava com o `<head>` fora do lugar (erro #418).
+
+### Cor e esquemas (`app/xp.css`, `lib/themes.ts`, `lib/theme.ts`)
+
+Mesma ideia de antes: cores por **papel**, não por valor. O `:root` de `app/xp.css` é o
+Azul; Verde-oliva, Prateado e Clássico são blocos `[data-theme]` que trocam as mesmas
+variáveis. O esquema é só o atributo `data-theme` do `<html>` (Azul = sem atributo), e
+`useTheme()` lê o atributo — não há estado de React paralelo.
+
+Os valores vêm do Luna medido (gradientes linha a linha da barra de título, barra de
+tarefas, menu Iniciar). **Onde o original não passa contraste, ele foi ajustado** — e o
+comentário no CSS diz qual era o valor real:
+
+- o meio dos botões da barra e da bandeja (Azul) foi escurecido até o branco passar 4.5;
+- no Verde-oliva o título e o nome do menu Iniciar são tinta escura (o original é branco
+  a 2:1), como o próprio XP faz no Prateado;
+- o azul do meio da tela de boas-vindas é um tom abaixo do original.
+
+**Cada superfície com texto tem um token sólido `--c-*`** (o `-mid` é a cor do meio do
+gradiente, onde o rótulo assenta), e `npm run check:contrast` mede cada par em todos os
+esquemas (o que um esquema não declara herda do Azul). Mudou uma cor ou criou um
+esquema, rode o script. `SWATCH` (`lib/themes.ts`) repete a cor da barra para o
+`theme-color` e as amostras.
+
+O Clássico é o escondido: Konami (↑ ↑ ↓ ↓ ← → ← → B A) ou `tema classico` no prompt. O
+destrave fica no `localStorage`.
+
+`app/opengraph-image.tsx` e `app/icon.tsx` repetem as cores do Azul à mão (next/og não
+lê variável de CSS) e desenham a bandeira com `flagSvg()` de `lib/flag.ts`. **Não carregue
+fonte por `fetch`** neles: o build quebraria offline.
 
 ### Tipografia
 
-Três famílias, via `next/font/google`, declaradas em `components/Shell.tsx`:
+Sem `next/font`: Tahoma (UI), Trebuchet MS (títulos de janela), Franklin Gothic
+(o "iniciar", nomes de usuário) e Lucida Console (prompt, tela azul) — fontes de sistema,
+com pilhas de fallback em `app/xp.css`. Tailwind só para utilitários pontuais
+(`sr-only`, `shrink-0`, `truncate`); o visual é CSS com classes `xp-*`.
 
-- **Anybody** (`font-display`) — títulos. É a fonte variável com a maior faixa de
-  largura do Google Fonts: `wdth` 50–150, `wght` 100–900. É ela que se mexe.
-- **Geist** (`font-sans`) — corpo. Limpa, para o texto longo não competir.
-- **Martian Mono** (`font-mono`) — etiquetas, sempre `text-micro uppercase` com
-  tracking. Também tem eixo de largura.
-
-As variáveis do next/font ficam no `<html>` e o `@theme inline` do `globals.css`
-escreve a referência direto no utilitário.
-
-**Eixos como utilitários:** `wdth-*` e `wght-*` escrevem `--wdth`/`--wght`, e a
-classe `.vf` monta o `font-variation-settings` com uma transição de 0.7s. É isso
-que deixa `group-hover:wdth-118` animar sozinho, sem repetir o outro eixo. Use
-`.vf` + os utilitários; não escreva `font-variation-settings` à mão em classe.
-
-### As três peças cinéticas (`components/kinetic/`)
-
-**`TypeField`** — letras que incham na direção da mão. É a assinatura do site: o
-nome no hero e o "VAMOS CONVERSAR?" no contato. Perto do ponteiro a letra alarga e
-engorda, longe ela comprime e afina, e a **soma é conservada por linha** — a linha
-não muda de comprimento. Decisões que seguram isso (estão no comentário do
-arquivo, não as desfaça sem ler):
-
-1. A influência é calculada contra a **posição de repouso** de cada letra, medida
-   por `offset*` depois do ajuste. Medir a posição viva realimenta o cálculo e a
-   linha treme; medir por `getBoundingClientRect` durante a entrada mede onde a
-   letra está passando (ela sobe por transform), não onde ela mora.
-2. A conservação é por média, e o resto vira um **viés por linha corrigido por
-   medida**: uma leitura de largura por linha no começo do quadro, antes de
-   qualquer escrita.
-3. **Sem mouse, um foco virtual passeia** pelas linhas. No celular o nome respira
-   sozinho — senão metade das visitas nunca veria o efeito.
-4. **Cada linha ocupa a largura inteira**: a fonte é medida a 100px e escalada. Antes
-   disso (SSR) entra uma estimativa em `cqw`.
-5. **`transition-none` nas três camadas** (linha, miolo, letra). O ajuste escreve o
-   tamanho e mede no mesmo instante; com qualquer transição ativa a medida lê o
-   valor antigo. Foi a regra de movimento reduzido (que liga 0.01ms de transição
-   em tudo) que mostrou isso: o nome saía fora de escala só nesse modo.
-6. **A entrada é disparada pelo host, não por letra.** A letra nasce escondida numa
-   linha com `overflow: hidden`, e o IntersectionObserver trata elemento recortado
-   por ancestral como fora da tela — um `whileInView` por letra nunca dispara. Foi
-   assim que o título do contato ficou invisível.
-
-7. **A caixa de cada letra tem espaço para o acento** (`pt-[0.25em]` com margem
-   negativa igual). O til sai da caixa quando a letra muda de largura, e o que é
-   pintado fora da caixa nem sempre é repintado — ficava um traço fantasma acima
-   do "Ã".
-
-`intensity` (0–1) escala o ganho dos eixos. Linha curta pede menos: com três
-letras o clamp engole a conservação e a linha não fecha a largura (a 404 usa 0.45).
-
-No hero há **duas composições** (`nameLines` e `nameLinesNarrow`), uma escondida por
-CSS: no celular "JOÃO PEDRO" numa linha só sai pequeno demais. Trocar por media
-query em JS faria a composição pular depois da hidratação. A escondida está em
-`display: none` — fora da árvore de acessibilidade, e com o loop parado porque o
-observer nunca a vê.
-
-**`UnfoldText`** — o manifesto do Sobre. Cada palavra nasce comprimida e fina e abre
-com a rolagem. Para o parágrafo não refluir, cada palavra **reserva o próprio
-lugar** com uma cópia invisível no desenho final, e a animada corre por cima,
-presa à esquerda. Os dois eixos só crescem, então a animada nunca passa da
-reservada.
-
-**`VelocityMarquee`** — a faixa entre o hero e o Sobre. A velocidade da rolagem soma à
-dela, a direção acompanha o sentido, e as letras esticam no eixo de largura. A
-posição é em **porcentagem** da trilha (duas cópias, laço em 0–50%): com a largura
-das letras mudando a cada quadro, um laço em pixels pularia na emenda.
-
-### A superfície do hero (`components/field/`)
-
-A malha de ladrilhos atrás do nome: cada movimento do ponteiro escreve uma onda,
-o clique bate um pulso forte, e a crista levanta o ladrilho e acende o sinal — as
-duas coisas juntas, ou a cor parece pintura. Volta do design antigo (que usava
-react-three-fiber e era pesado), agora em **WebGL2 cru, sem three.js**:
-
-- `HeroSurface.tsx` é o invólucro, o único pedaço no bundle da página. O motor
-  (`engine.ts`) só é baixado quando o hero está na tela **e** a página ficou ociosa.
-- Por baixo, sempre, a mesma malha em CSS (um ponto por célula): é o que o servidor
-  manda, o que aparece antes do canvas, e o que fica com movimento reduzido,
-  economia de dados, sem WebGL2, contexto perdido, ou aparelho lento (o motor mede
-  os primeiros quadros, cai para DPR 1 e célula maior, e desiste se ainda passar de
-  22ms).
-- As ondas são **calculadas no vertex shader** a partir de até 10 emissores
-  (x, y, nascimento, força): sem estado, sem buffer de altura, igual em qualquer
-  framerate.
-- Cores lidas de `--color-ink` e `--color-signal` no `<html>`, de novo a cada troca
-  de tema (MutationObserver). Só hex ou `rgb()`.
-- A célula é a variável `--cell` no host (44px; 56px abaixo de `md`), lida pelo CSS e
-  pelo motor — uma fonte só, sem pulo de hidratação.
-- No toque, o ripple é no `pointerup` sem `pointercancel` antes: `pointerdown`
-  sozinho também dispara quando a pessoa começa a rolar.
-- A malha é textura: repouso em ~16% de opacidade, o sinal só onde a mão passa. O
-  nome manda.
-
-A 404 reusa a mesma superfície.
-
-### Primitivas (`components/ui/`)
-
-- `Roll` — rótulo que vira letra a letra no hover/foco do `group` em volta. Usado
-  em todo link de texto.
-- `SectionLabel` — `(01) Sobre ———`. A única forma de título pequeno do site, e é o
-  `<h2>` da seção (o índice é `aria-hidden`). `count` põe o número de itens em
-  sobrescrito.
-- `Magnetic` — puxa o filho na direção do cursor (só mouse).
-
-### Cor e temas (`app/globals.css`, `lib/themes.ts`, `lib/theme.ts`)
-
-Cores por **papel**, não por valor. O `@theme` é o tema Papel; os outros são blocos
-`[data-theme="…"]` que trocam os valores das mesmas variáveis. Como o Tailwind
-escreve `var(--color-*)` em cada utilitário, nenhum componente sabe que tema existe.
-
-| token | papel |
-| --- | --- |
-| `paper` | fundo |
-| `paper-deep` | painel aberto de um projeto |
-| `ink` / `ink-soft` / `ink-faint` | texto principal / corpo / etiqueta mono |
-| `rule` / `rule-strong` | divisória decorativa / borda de controle |
-| `signal` | o acento. **Superfície, não texto**: contato, hover das linhas de trabalho, quadrados |
-| `signal-text` | o acento escurecido/clareado até passar 4.5 — acento como texto pequeno |
-| `signal-ink` | texto sobre o acento |
-
-| tema | papel | sinal | nota |
-| --- | --- | --- | --- |
-| `paper` (Papel) | `#eeebe3` | laranja `#ff4a14` | o padrão |
-| `ink` (Tinta) | `#151412` | o mesmo laranja | escuro quente, não preto puro |
-| `signal` (Laranja) | `#ff7a3a` | **preto** | o papel já é laranja, então o acento vira a tinta — e o contato vira a página preta |
-| `blueprint` (Cianotipia) | `#1d3f9e` | amarelo `#ffd23f` | escondido: só aparece no seletor depois do código Konami |
-
-**Regras que os temas impõem:**
-
-- Sobre `bg-signal`, tudo é `signal-ink` — nunca `ink`. Em Tinta a tinta é clara e
-  some no laranja; em Laranja o sinal é preto. O contato e o hover das linhas de
-  trabalho seguem isso, inclusive `outline` de foco e `selection`.
-- O laranja do Papel é ~2.9:1 sobre o papel: texto pequeno em acento usa
-  `signal-text`.
-- O tema é só o atributo `data-theme` do `<html>` (Papel = sem atributo). Ele é a
-  fonte da verdade: `useTheme()` lê o atributo, o meta `theme-color` é escrito a
-  partir dele. Nada de estado de React paralelo.
-- **O script do `<head>` (`headScript`) mora em `lib/themes.ts`, que não é
-  `"use client"`.** Uma constante exportada de um módulo `"use client"` chega a um
-  componente de servidor como *referência de cliente*, não como valor: o script
-  inline virava código inválido e a segunda navegação hidratava com o `<head>` fora
-  do lugar (erro #418). Foi bissectado. É também por isso que tema e troca de
-  língua dividem **um** script só.
-- A troca usa View Transitions: a página nova entra recortada num **losango** que
-  cresce do clique (o quadrado do site girado 45°). O CSS só desliga o fade padrão;
-  o recorte é JS, que sabe de onde veio o clique. Sem a API, ou com movimento
-  reduzido, a troca é instantânea.
-- O grão de papel tem `--grain-blend`/`--grain-opacity`/`--grain-filter` por tema
-  (multiply não faz nada sobre fundo escuro).
-
-**O acento aparece em pouco lugar, e é isso que faz ele funcionar:** o quadrado do
-header, os separadores da faixa, a crista da malha, o hover das linhas de trabalho,
-a palavra "mão" no manifesto, e a seção de contato inteira.
-
-**Cada cor tem um contrato validado em todos os temas por `npm run
-check:contrast`.** O script lê o `@theme` e cada bloco `[data-theme]` (o que um tema
-não declara, herda do Papel — como no browser) e mede cada papel contra a
-superfície onde ele aparece. Os pisos são os mesmos para todos os temas, então são
-os que o papel laranja consegue cumprir (tinta ≥ 7, corpo ≥ 6, etiqueta ≥ 4.5); o
-Papel passa muito acima. Mudou uma cor ou criou um tema, rode o script. As amostras
-do seletor e o `theme-color` repetem papel e sinal em `SWATCH` (`lib/themes.ts`).
-
-O `app/opengraph-image.tsx` e o `app/icon.tsx` repetem as cores do Papel à mão
-(next/og não lê variável de CSS) — se o `globals.css` mudar, mude lá também. **Não
-carregue fonte por `fetch`** no card nem no ícone: a fonte só viria da rede no
-build, e o build quebraria offline.
-
-### Easter eggs (`components/eggs/`)
-
-Nenhum deles intercepta o que a navegação usa: teclas sem `preventDefault`, um
-evento próprio do header, a visibilidade da aba. O que anunciam vai para uma região
-viva (o "toast" no canto).
-
-- **Konami** (↑ ↑ ↓ ↓ ← → ← → B A): destrava e aplica a Cianotipia. O destrave fica
-  no `localStorage`; a amostra entra no seletor girando.
-- **Console**: um recado com o link do repositório e um `jp` global
-  (`jp.theme("ink")`, `jp.hire()`).
-- **O quadrado**: cada clique seguido no quadrado do header gira mais um quarto de
-  volta e incha; no sétimo, ele estoura (`burst.ts`, um canvas 2D criado na hora e
-  removido no fim). Com movimento reduzido, só o recado. O link continua indo para o
-  topo, e não tem etiqueta de cursor — ela cobriria o quadrado girando.
-- **Aba**: saindo da aba, o título chama de volta.
-- **404 cinética** (`app/global-not-found.tsx` + `components/NotFound.tsx`): o "404"
-  num `TypeField` com a malha atrás, bilíngue (a 404 não sabe de qual raiz veio).
-  Como o site tem duas raízes, não há layout comum para uma `not-found`: é a 404
-  global, ligada por `experimental.globalNotFound` no `next.config.ts`.
+**Cuidado com nome de classe**: `xp.css` e `xp-screens.css` dividem o mesmo espaço. Já
+colidiram `.xp-balloon` (bandeja × dica de senha) e `.xp-tasks` (barra × Gerenciador).
 
 ### Movimento
 
-Curvas e variants em `lib/motion.ts` (`EASE`, `fadeUp`, `maskUp`, `stagger`,
-`viewport`).
-
-- **Dois `opacity` nunca no mesmo nó.** Na lista de trabalhos quem anima a entrada é
-  o `<li>` e quem recua no hover das vizinhas é o `<div>` de dentro.
-- **Nunca `transform`/`opacity` em transição CSS global** — o Framer escreve os dois
-  inline a cada frame.
-- `MotionConfig reducedMotion="user"` (`components/Motion.tsx`) corta transform no
-  Framer todo. O `TypeField` e a faixa param os loops; o Lenis não liga; a malha do
-  hero fica na grade parada em CSS; a troca de tema é instantânea; o estouro do
-  quadrado não desenha.
-- **Sem GSAP, de propósito.** Tudo que é ligado à rolagem (manifesto, faixa, recorte
-  do contato, régua do header) é `useScroll` do Framer. Um segundo motor escrevendo
-  `transform` nos mesmos nós brigaria com o primeiro.
-- O contato entra **recortado** (`clip-path: inset(... round ...)`) e abre até a
-  borda conforme sobe — recorte e não tamanho, para nada refluir.
-- `lib/pointer.ts` é a fonte única do ponteiro: posição mutável (lida por quadro,
-  nunca estado de React), listeners contados por referência, e `useFinePointer()`
-  como portão de tudo que é gesto de mouse.
-
-### Cursor
-
-`components/Cursor.tsx`. Um quadrado de tinta; vira anel sobre algo clicável e
-etiqueta sobre `data-cursor="Abrir"`. Só em ponteiro fino sem movimento reduzido, e
-o nativo só some depois de montar. **O rótulo nunca é a única pista de uma ação**:
-ele não existe no toque.
+CSS só: abrir janela (escala curta), minimizar, menu Iniciar subindo, balão, boot. A
+regra de movimento reduzido em `globals.css` corta tudo, e o boot nem aparece.
 
 ### Acessibilidade
 
-- Texto partido em letras/palavras tem o texto inteiro num `sr-only` e os pedaços
-  em `aria-hidden`.
-- `<ul>`/`<ol>` de conteúdo levam `role="list"` (o preflight tira o `list-style`).
-- As linhas de trabalho são `<button aria-expanded aria-controls>` dentro de `<h3>`.
-- "Pular para o conteúdo" é o primeiro foco da página.
-- Cada página tem um `<h1>` (o nome; na 404, o número) e cada seção um `<h2>` (a
-  `SectionLabel`).
-- O seletor de tema é um `role="group"` de botões com `aria-pressed` e o nome do
-  tema em `aria-label`; não há palavra na tela, só as amostras. Pelo teclado, o
-  losango nasce da amostra (o clique de teclado não tem coordenada).
+- Cada janela é um `role="dialog"` não modal com o título como `<h2>`; o diálogo de
+  desligar é modal, prende o Tab e devolve o foco.
+- Há um `<h1>` (sr-only) com nome e papel; "Pular para a área de trabalho" é o
+  primeiro foco.
+- A barra de menu (Arquivo, Editar...) é cenário: `aria-hidden`, não são botões.
+- Ícones, arquivos e itens de menu são `<button>`; o selecionado é `aria-pressed`.
+- O menu Iniciar é `role="menu"` com setas.
 
 ### Verificação visual
 
-Build e lint passando não provam que a tela está certa. **Um site que reage ao
-ponteiro não se verifica com um screenshot parado**: o Playwright move o mouse de
-verdade (`page.mouse.move` em passos, `waitForTimeout(16)`), rola com
-`page.mouse.wheel` (as entradas são por viewport) e passa o mouse nas linhas.
+Build e lint passando não provam que a tela está certa. Instale o Playwright fora do
+projeto (num diretório temporário) e dirija o site de verdade: clique duplo nos ícones,
+arraste uma janela pela barra de título (`page.mouse` em passos), abra o menu Iniciar e
+"Todos os programas", digite no prompt.
 
-Instale o Playwright fora do projeto, num diretório temporário. Para a malha em
-WebGL, lance o Chromium com `--use-gl=angle --ignore-gpu-blocklist`. Capture: hero
-em repouso e com gesto (a malha precisa acender onde o mouse passou), a página
-inteira depois de rolar, uma linha de trabalho em hover e aberta, o contato, `/en`,
-**os quatro temas** (inclusive um quadro no meio da troca, para ver o losango), o
-Konami, os sete cliques no quadrado, uma URL qualquer (404), uma viewport de celular
-e `reducedMotion: "reduce"`. **Os dois últimos são os caminhos onde o hero troca de
-comportamento** — foi o de movimento reduzido que pegou o nome fora de escala, e o
-celular que pegou o nome pequeno demais em duas linhas e o "EN" fora da tela.
+Capture: o boot e as boas-vindas numa aba nova (sem `sessionStorage`), a área de
+trabalho com o balão, cada app, **os quatro esquemas** (`localStorage` `xp-theme` e
+`xp-theme-unlocked`), o Konami, desligar → ligar, `format c:`, uma URL qualquer (404),
+`/en`, a troca de língua com janelas abertas (elas têm de voltar), uma viewport de
+celular e `reducedMotion: "reduce"`. Para pular o boot nas outras capturas, ponha
+`xp-booted` e `xp-balloon` no `sessionStorage` com `addInitScript`.
 
-Navegue **duas vezes** na mesma aba (`/` → `/` ou `/` → `/en`) e escute
-`pageerror`: o erro de hidratação do script do `<head>` só aparecia na segunda
-navegação, e de forma intermitente.
+Navegue **duas vezes** na mesma aba (`/` → `/` → `/en`) e escute `pageerror`: o erro de
+hidratação do script do `<head>` só aparecia na segunda navegação.
 
-Na captura de página inteira, elementos `fixed` (header, placa da troca de
-língua) são desenhados relativos à primeira viewport e aparecem no meio da
-página. É artefato da captura, não da página — confira no viewport normal.
+Ao subir `next start` para testar, confira se não há um servidor antigo na mesma porta.
 
-Ao subir `next start` para testar, confira se não há um servidor antigo na mesma
-porta: ele serve o build anterior contra o `.next` novo e devolve 500 nos chunks.
+Klondike e Caça-Bugs: os motores também rodam no Node (copie para `.mts`). Para ver a
+vitória do Klondike no navegador sem jogar, troque o `Math.random` por uma sequência
+que monta um baralho escolhido (o embaralhar é Fisher-Yates: para cada `i`, o sorteio
+`(j + 0.5) / (i + 1)` leva a carta da posição `j` para `i`). Em `next dev` o React roda
+o efeito de montagem duas vezes: mande a sequência em dobro. No Mac, Ctrl+A no
+Playwright vai para o começo da linha: use `ControlOrMeta+a`.
+
+Pinball: o motor é TypeScript puro e roda no Node (copie para `.mts`; sem propriedade
+de parâmetro no construtor, que o Node não aceita). O teste que pega mesa mal desenhada:
+**sem tocar nos flippers, toda bola tem de acabar no ralo** — se ela para em algum lugar
+(já parou na ponta da guia da pista interna), é um vale na geometria.
 
 ### Configurações
 
-- `experimental.globalNotFound` no `next.config.ts`: é o que liga a 404 global (ver
-  "Easter eggs").
-
-- Path alias `@/*` para a raiz
-- `cn()` em `lib/utils.ts` para mesclar classes
+- `experimental.globalNotFound` no `next.config.ts`: liga a 404 global
+  (`app/global-not-found.tsx` + `components/NotFound.tsx`, uma caixa de erro em cada
+  língua sobre o papel de parede — o site tem duas raízes, não há layout comum).
+- Path alias `@/*` para a raiz; `cn()` em `lib/utils.ts`.
 - `metadataBase` vem de `VERCEL_PROJECT_PRODUCTION_URL` no build (`lib/metadata.ts`);
-  fixar um domínio já quebrou o card social uma vez
-- `engines.node >= 20.9` no `package.json`: a Vercel do projeto vinha de 2023 com
-  Node antigo no painel, e o campo tem precedência sobre ele
+  fixar um domínio já quebrou o card social uma vez.
+- `engines.node >= 20.9` no `package.json`: a Vercel do projeto vinha de 2023 com Node
+  antigo no painel, e o campo tem precedência sobre ele.

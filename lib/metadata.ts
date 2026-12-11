@@ -39,5 +39,5 @@ export function metadataFor(locale: Locale): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#eeebe3",
+  themeColor: "#245edb",
 }

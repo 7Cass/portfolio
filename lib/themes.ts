@@ -1,5 +1,5 @@
 /**
- * Os temas como dados, sem React e sem "use client".
+ * Os esquemas de cor como dados, sem React e sem "use client".
  *
  * Separado de `lib/theme.ts` por um motivo que já custou um bug: uma
  * constante exportada de um módulo "use client" chega a um componente de
@@ -9,42 +9,52 @@
  * mora aqui.
  */
 
-export const THEMES = ["paper", "ink", "signal", "blueprint"] as const
+export const THEMES = ["blue", "olive", "silver", "classic"] as const
 export type Theme = (typeof THEMES)[number]
 
-/** O tema escondido. Só entra no seletor depois do código Konami. */
-export const SECRET: Theme = "blueprint"
+/** O esquema escondido. Só entra nas Propriedades de Vídeo depois do código Konami. */
+export const SECRET: Theme = "classic"
 
-export const THEME_KEY = "theme"
-export const UNLOCK_KEY = "theme-unlocked"
+export const THEME_KEY = "xp-theme"
+export const UNLOCK_KEY = "xp-theme-unlocked"
 
 /**
- * Papel e sinal de cada tema, em valor. Repetidos do globals.css porque
- * quem usa precisa do valor e não da variável: o meta `theme-color` (a
- * barra do navegador no celular acompanha o papel) e as amostras do
- * seletor, que mostram cada tema estando em outro.
+ * A cor da barra de tarefas de cada esquema, em valor: o meta `theme-color`
+ * (a barra do navegador no celular acompanha a barra de tarefas) e as
+ * amostras das Propriedades de Vídeo precisam do valor, não da variável.
  */
-export const SWATCH: Record<Theme, { paper: string; signal: string }> = {
-  paper: { paper: "#eeebe3", signal: "#ff4a14" },
-  ink: { paper: "#151412", signal: "#ff4a14" },
-  signal: { paper: "#ff7a3a", signal: "#121211" },
-  blueprint: { paper: "#1d3f9e", signal: "#ffd23f" },
+export const SWATCH: Record<Theme, { bar: string; accent: string; face: string }> = {
+  blue: { bar: "#245edb", accent: "#3a8e26", face: "#ece9d8" },
+  olive: { bar: "#8c9c5c", accent: "#3a8e26", face: "#ece9d8" },
+  silver: { bar: "#a3a3b8", accent: "#3a8e26", face: "#e0dfe3" },
+  classic: { bar: "#d4d0c8", accent: "#0a246a", face: "#d4d0c8" },
 }
 
 export function isTheme(value: unknown): value is Theme {
   return typeof value === "string" && (THEMES as readonly string[]).includes(value)
 }
 
-/** Marca da troca de língua (ver `LangSwitch`). */
-export const WIPE_FLAG = "lang-wipe"
+/**
+ * A sessão já ligou o computador: a troca de língua e o F5 não passam pelo
+ * boot de novo. Guardado no sessionStorage, então uma aba nova liga do zero.
+ */
+export const BOOTED_KEY = "xp-booted"
+
+/** As janelas abertas, guardadas na troca de língua (ver `lib/wm.ts`). */
+export const SESSION_KEY = "xp-session"
 
 /**
- * O script do <head>, antes da primeira pintura: aplica o tema guardado (sem
- * ele quem escolheu Tinta veria um clarão de Papel a cada visita) e, se a
- * página nasce de uma troca de língua, marca o <html> para a placa já
- * começar cobrindo.
+ * O script do <head>, antes da primeira pintura:
+ *
+ * - aplica o esquema guardado (sem ele quem escolheu Prateado veria um
+ *   clarão de Azul a cada visita);
+ * - marca `booted` no <html> se esta aba já passou pelo boot, ou se a pessoa
+ *   pede menos movimento — o CSS esconde a tela de boot antes de ela pintar;
+ * - marca `restoring` se há janelas guardadas, para o desktop não mostrar a
+ *   janela padrão um quadro antes de restaurar as da outra língua.
  */
 export const headScript =
-  `try{var t=localStorage.getItem('${THEME_KEY}');if(t&&t!=='paper'&&${JSON.stringify(THEMES)}.indexOf(t)>-1&&` +
-  `(t!=='${SECRET}'||localStorage.getItem('${UNLOCK_KEY}'))){document.documentElement.dataset.theme=t}}catch(e){}` +
-  `try{if(sessionStorage.getItem('${WIPE_FLAG}')){sessionStorage.removeItem('${WIPE_FLAG}');document.documentElement.classList.add('wipe-enter')}}catch(e){}`
+  `try{var d=document.documentElement,t=localStorage.getItem('${THEME_KEY}');if(t&&t!=='blue'&&${JSON.stringify(THEMES)}.indexOf(t)>-1&&` +
+  `(t!=='${SECRET}'||localStorage.getItem('${UNLOCK_KEY}'))){d.dataset.theme=t}}catch(e){}` +
+  `try{if(sessionStorage.getItem('${BOOTED_KEY}')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('booted')}` +
+  `if(sessionStorage.getItem('${SESSION_KEY}')){d.classList.add('restoring')}}catch(e){}`

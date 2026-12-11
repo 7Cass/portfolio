@@ -1,22 +1,21 @@
 /**
- * Valida os contratos de contraste declarados em app/globals.css, em TODOS
- * os temas.
+ * Valida os contratos de contraste declarados em app/xp.css, em TODOS os
+ * esquemas de cor.
  *
- * Cada cor tem um papel (texto, traço, superfície) e um piso. Há três
- * superfícies onde texto assenta — o papel, o painel aberto de um projeto
- * (paper-deep) e o sinal (o contato inteiro, o hover das linhas de
- * trabalho) — e todo papel de texto é medido contra a superfície onde ele de
- * fato aparece.
+ * O XP é cheio de gradiente; o texto assenta numa faixa dele. Por isso cada
+ * superfície com texto tem um token sólido `--c-*` (o `-mid` é a cor do meio
+ * do gradiente, onde o rótulo fica) e cada papel de texto é medido contra a
+ * superfície onde aparece de fato.
  *
- * O tema padrão é o bloco `@theme {`; os outros são blocos
- * `[data-theme="nome"] {` que trocam valores por cima dele. Um tema que
- * esquece um token herda o do padrão — e é medido com ele, como no browser.
+ * O Azul é o primeiro bloco `:root {`; os outros são `[data-theme="nome"] {`
+ * que trocam valores por cima dele. Um esquema que esquece um token herda o
+ * do Azul — e é medido com ele, como no browser.
  *
  *   npm run check:contrast
  */
 import { readFileSync } from "node:fs"
 
-const CSS = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8")
+const CSS = readFileSync(new URL("../app/xp.css", import.meta.url), "utf8")
 
 function block(selector) {
   const start = CSS.indexOf(selector)
@@ -24,16 +23,16 @@ function block(selector) {
   const open = CSS.indexOf("{", start)
   const body = CSS.slice(open + 1, CSS.indexOf("\n}", open))
   return Object.fromEntries(
-    [...body.matchAll(/(--color-[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/g)].map(([, k, v]) => [k, v])
+    [...body.matchAll(/(--c-[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/g)].map(([, k, v]) => [k, v])
   )
 }
 
-const base = block("@theme {")
-if (!base) throw new Error("bloco @theme não encontrado")
+const base = block(":root {")
+if (!base) throw new Error("bloco :root não encontrado")
 
-const themes = { paper: base }
-for (const [, name] of CSS.matchAll(/\[data-theme="([\w-]+)"\]\s*\{/g)) {
-  themes[name] = { ...base, ...block(`[data-theme="${name}"]`) }
+const themes = { blue: base }
+for (const [, name] of CSS.matchAll(/^\[data-theme="([\w-]+)"\]\s*\{/gm)) {
+  themes[name] = { ...base, ...block(`[data-theme="${name}"] {`) }
 }
 
 function luminance(hex) {
@@ -50,61 +49,58 @@ function contrast(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
 
+const WHITE = "#ffffff"
+
 /**
- * token, contra o quê, piso, para que serve.
+ * texto, contra o quê, piso, para que serve. Valores literais (como o
+ * branco do menu Iniciar no hover) entram como hex.
  *
- * Os pisos valem para todos os temas, então são os que um papel laranja
- * consegue cumprir: o laranja tem luminância alta demais para a tinta passar
- * de ~7.5. O tema Papel passa muito acima deles (tinta em ~16).
+ * O título da janela é negrito de 13px com sombra; o piso dele é o de texto
+ * pequeno mesmo (4.5) — a sombra ajuda, mas não conta.
  */
 const CONTRACTS = [
-  ["--color-ink", "--color-paper", 7, "texto principal"],
-  ["--color-ink", "--color-paper-deep", 6.5, "texto principal no painel"],
-  ["--color-ink-soft", "--color-paper", 6, "texto de corpo"],
-  ["--color-ink-soft", "--color-paper-deep", 5.5, "texto de corpo no painel"],
-  ["--color-ink-faint", "--color-paper", 4.5, "etiqueta mono pequena"],
-  ["--color-ink-faint", "--color-paper-deep", 4.5, "etiqueta mono no painel"],
-  ["--color-signal-text", "--color-paper", 4.5, "sinal como texto"],
-  ["--color-rule-strong", "--color-paper", 3, "borda de controle"],
-  ["--color-rule-strong", "--color-paper-deep", 3, "borda de controle no painel"],
-  ["--color-rule", "--color-paper", 1.3, "divisória decorativa"],
-  ["--color-paper-deep", "--color-paper", 1.08, "painel aberto se separa do papel"],
-  // O sinal é superfície: o contato inteiro e o preenchimento das linhas de
-  // trabalho no hover. Texto sobre ele é sempre signal-ink — e o inverso
-  // (botão em signal-ink com rótulo no sinal) é o mesmo par.
-  ["--color-signal-ink", "--color-signal", 4.5, "texto sobre o sinal"],
-  ["--color-signal", "--color-paper", 2.5, "sinal se destaca do papel"],
+  ["--c-text", "--c-face", 7, "texto da janela"],
+  ["--c-text-soft", "--c-face", 4.5, "texto secundário na janela"],
+  ["--c-text-soft", WHITE, 4.5, "texto secundário no branco (explorer, página)"],
+  ["--c-highlight-text", "--c-highlight", 4.5, "item selecionado"],
+  ["--c-legend", "--c-face", 4.5, "legenda de grupo"],
+  ["--c-link", WHITE, 4.5, "link"],
+  ["--c-title-text", "--c-title-mid", 4.5, "título da janela ativa"],
+  ["--c-task-text", "--c-task-mid", 4.5, "botão de janela na barra"],
+  ["--c-task-active-text", "--c-task-active-mid", 4.5, "botão da janela da frente"],
+  ["--c-task-flash-text", "--c-task-flash-mid", 4.5, "botão piscando (mensagem nova)"],
+  ["--c-tray-text", "--c-tray-mid", 4.5, "relógio e idioma na bandeja"],
+  ["--c-sm-left-text", WHITE, 7, "menu Iniciar, coluna branca"],
+  ["--c-sm-right-text", "--c-sm-right", 4.5, "menu Iniciar, coluna da direita"],
+  [WHITE, "--c-sm-hover", 4.5, "menu Iniciar, item sob o mouse"],
+  ["--c-sm-foot-text", "--c-sm-foot-mid", 4.5, "Fazer logoff / Desligar"],
+  ["--c-pane-head-text", WHITE, 4.5, "cabeçalho do painel de tarefas"],
+  ["--c-pane-body-text", "--c-pane-body", 4.5, "links do painel de tarefas"],
+  ["--c-field-border", WHITE, 2, "borda de campo"],
 ]
 
 let failed = 0
 
 for (const [name, tokens] of Object.entries(themes)) {
-  console.log(`\n  tema: ${name}`)
-  console.log(`  ${"token".padEnd(22)}${"sobre".padEnd(14)}${"ratio".padStart(9)}  ${"piso".padStart(6)}  papel`)
-  console.log(`  ${"-".repeat(86)}`)
-
-  for (const [token, against, floor, role] of CONTRACTS) {
-    const value = tokens[token]
-    const reference = tokens[against]
-    if (!value || !reference) {
-      console.log(`  ${token.padEnd(22)}${against.replace("--color-", "").padEnd(14)}${"ausente".padStart(9)}`)
+  console.log(`\n${name}`)
+  const value = (key) => (key.startsWith("#") ? key : tokens[key])
+  for (const [fg, bg, floor, role] of CONTRACTS) {
+    const a = value(fg)
+    const b = value(bg)
+    if (!a || !b) {
+      console.log(`  ✗ ${role}: token ausente (${!a ? fg : bg})`)
       failed++
       continue
     }
-    const ratio = contrast(value, reference)
+    const ratio = contrast(a, b)
     const ok = ratio >= floor
     if (!ok) failed++
-    console.log(
-      `  ${token.padEnd(22)}${against.replace("--color-", "").padEnd(14)}${ratio.toFixed(2).padStart(7)}:1  ${floor
-        .toFixed(2)
-        .padStart(6)}  ${role}${ok ? "" : "   <-- ABAIXO DO PISO"}`
-    )
+    console.log(`  ${ok ? "✓" : "✗"} ${ratio.toFixed(2).padStart(5)}  ≥ ${floor}  ${role}  (${fg} sobre ${bg})`)
   }
 }
 
-console.log()
-if (failed > 0) {
-  console.error(`  ${failed} contrato(s) violado(s).\n`)
+if (failed) {
+  console.error(`\n${failed} contrato(s) quebrado(s).`)
   process.exit(1)
 }
-console.log(`  Todos os contratos passaram nos ${Object.keys(themes).length} temas.\n`)
+console.log("\nTodos os contratos passam.")

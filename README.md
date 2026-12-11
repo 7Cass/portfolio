@@ -1,16 +1,17 @@
 # Portfolio — João Pedro Arruda
 
-Portfolio pessoal. Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4,
-Framer Motion, Lenis e WebGL2. Em português (`/`) e inglês (`/en`).
+Portfolio pessoal. Next.js 16 (App Router), React 19, TypeScript e Tailwind CSS v4. Em
+português (`/`) e inglês (`/en`).
 
-Tipografia cinética sobre papel: o nome no hero é uma fonte variável (Anybody) cujas
-letras incham na direção do cursor — alargam e engordam perto da mão, comprimem
-longe dela, e a linha mantém o comprimento. Atrás dele, uma malha de ladrilhos em
-WebGL ondula com o mesmo gesto. Sem mouse, o nome respira sozinho e um toque faz a
-malha ondular.
+Um desktop no estilo do Windows XP — o "JP XP". Liga, pede para escolher o usuário, e
+o portfólio está nas janelas: Sobre mim é a ficha do sistema, os projetos moram numa
+pasta do Explorer, a trajetória é um Gerenciador de Tarefas e o contato é uma "Nova
+mensagem". As janelas arrastam, minimizam e voltam pela barra de tarefas.
 
-Quatro temas — Papel, Tinta, Laranja e um escondido — trocados com um recorte em
-losango que nasce do clique. E alguns segredos para quem procura.
+Quatro esquemas de cor — Azul, Verde-oliva, Prateado e um escondido — e alguns segredos
+para quem procura (o prompt de comando é um bom lugar para começar), e um Pinball com
+mesa própria. Ícones em SVG desenhados aqui; o papel de parede é pintado por código, no
+espírito da foto da época (não é a foto); nada de som da Microsoft.
 
 ## Rodando
 
@@ -29,21 +30,23 @@ http://localhost:3000 e http://localhost:3000/en
 | `npm run build` | Build de produção |
 | `npm start` | Servidor de produção |
 | `npm run lint` | ESLint |
-| `npm run check:contrast` | Valida os contratos de contraste das cores, em todos os temas |
+| `npm run check:contrast` | Valida os contratos de contraste das cores, em todos os esquemas |
 
 ## Onde mexer
 
-- **Conteúdo** (projetos, trajetória e todos os textos, nas duas línguas):
-  `data/site.ts`. Pouco texto é regra: prefira um gesto a uma frase.
-- **Cores e temas**: `app/globals.css` (`@theme` é o tema padrão; os outros são
-  blocos `[data-theme]`). Rode `npm run check:contrast` depois de mudar qualquer
-  cor. A lista de temas e o script do `<head>` estão em `lib/themes.ts`.
-- **Tamanhos de texto, curvas**: `app/globals.css`, bloco `@theme`.
-- **Fontes**: `components/Shell.tsx`
-- **Seções**: `components/sections/`
-- **Peças cinéticas** (nome que reage ao cursor, manifesto que se desdobra, faixa
-  que acompanha a rolagem): `components/kinetic/`
-- **Malha do hero** (WebGL2, carregada sob demanda): `components/field/`
-- **Easter eggs**: `components/eggs/` e `app/global-not-found.tsx`
+- **Conteúdo** (projetos, trajetória, versões antigas e todos os textos, nas duas
+  línguas): `data/site.ts`. Pouco texto é regra: prefira um gesto a uma frase.
+- **Cores e esquemas**: `app/xp.css` (`:root` é o Azul; os outros são blocos
+  `[data-theme]`). Rode `npm run check:contrast` depois de mudar qualquer cor. A lista
+  de esquemas e o script do `<head>` estão em `lib/themes.ts`.
+- **O desktop** (janelas, barra de tarefas, menu Iniciar, ícones): `components/xp/`
+- **Os apps** (Sobre mim, Projetos, Trajetória, Contato, Prompt, Vídeo, Lixeira,
+  MSN, Executar e os jogos: Pinball, Campo Minado e Paciência por iframe; Deploy
+  Pinball, Caça-Bugs e Klondike próprios):
+  `components/xp/apps/`, registrados em `apps/registry.tsx`
+- **Boot, boas-vindas, desligar, tela azul**: `components/xp/screens/` e
+  `app/xp-screens.css`
+- **Ícones**: `components/xp/icons.tsx` (a bandeira em `lib/flag.ts`)
+- **Papel de parede**: `scripts/wallpaper/paint.html` pinta `public/wallpaper.jpg`
 
 Decisões de design e de implementação estão no `CLAUDE.md`.

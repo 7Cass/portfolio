@@ -1,0 +1,845 @@
+/*
+ * As telas cheias do JP XP: boot, boas-vindas, desligar, desligado, espera e
+ * tela azul. CSS comum com prefixo `xp-`, importado pelo globals.css.
+ *
+ * Arte própria no espírito do Luna — nada de logotipo, bandeira ou nome de
+ * outro sistema. As fontes são as do sistema (Tahoma, Trebuchet, Franklin
+ * Gothic) com reservas que existem em qualquer máquina.
+ */
+
+:root {
+  --xp-ui: Tahoma, "Segoe UI", Verdana, sans-serif;
+  --xp-title: "Trebuchet MS", Tahoma, "Segoe UI", sans-serif;
+  --xp-mark: "Franklin Gothic Medium", "Arial Black", Arial, sans-serif;
+  --xp-band: #00309c;
+  /* O azul do meio, um tom abaixo do #5a7edc do original: o branco sobre ele
+     passa de 4.5. */
+  --xp-field: #4e6fd3;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Boot                                                                     */
+/* ------------------------------------------------------------------------ */
+
+.xp-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+  font-family: var(--xp-ui);
+  cursor: default;
+  user-select: none;
+}
+
+/* Esta aba já ligou: o script do <head> marcou `booted`, e o boot do HTML do
+   servidor nem chega a pintar. */
+html.booted .xp-boot:not(.is-live) {
+  display: none;
+}
+
+.xp-boot-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(40px, 9vh, 76px);
+  transform: translateY(-3vh);
+}
+
+.xp-boot-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.xp-boot-logo {
+  flex: none;
+  filter: drop-shadow(0 0 18px rgba(255, 90, 30, 0.22));
+}
+
+.xp-boot-word {
+  display: flex;
+  flex-direction: column;
+}
+
+.xp-boot-name {
+  font-family: var(--xp-mark);
+  font-size: 62px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.xp-sup {
+  position: relative;
+  top: -0.78em;
+  margin-left: 0.08em;
+  font-family: var(--xp-title);
+  font-size: 0.5em;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0;
+  color: #ff7d24;
+}
+
+.xp-boot-edition {
+  margin-top: 2px;
+  padding-right: 0.2em;
+  align-self: flex-end;
+  font-family: var(--xp-title);
+  font-size: 16px;
+  color: #e6e6e6;
+}
+
+.xp-boot-track {
+  position: relative;
+  width: 160px;
+  height: 22px;
+  border: 2px solid #b4b4b4;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+}
+
+.xp-boot-run {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  display: flex;
+  gap: 2px;
+  animation: xp-boot-run 2.4s linear infinite;
+}
+
+.xp-boot-run i {
+  display: block;
+  width: 10px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #2a46d8 0%, #9cb4ff 32%, #3b5cf0 58%, #1428a8 100%);
+}
+
+@keyframes xp-boot-run {
+  from {
+    transform: translateX(-36px);
+  }
+  to {
+    transform: translateX(160px);
+  }
+}
+
+.xp-boot-copy {
+  position: absolute;
+  left: 28px;
+  bottom: 22px;
+  margin: 0;
+  font-size: 13px;
+  color: #c8c8c8;
+}
+
+.xp-boot-skip {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  padding: 4px 10px;
+  border: 1px solid #333;
+  border-radius: 3px;
+  background: transparent;
+  font: 12px var(--xp-ui);
+  color: #7d7d7d;
+  cursor: pointer;
+}
+
+.xp-boot-skip:hover {
+  color: #c4c4c4;
+  border-color: #555;
+}
+
+.xp-boot-skip:focus-visible {
+  outline: 1px dotted #c4c4c4;
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Boas-vindas                                                              */
+/* ------------------------------------------------------------------------ */
+
+.xp-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  grid-template-rows: clamp(48px, 11vh, 92px) 1fr clamp(64px, 13vh, 104px);
+  background: var(--xp-field);
+  color: #fff;
+  font-family: var(--xp-ui);
+  user-select: none;
+}
+
+.xp-welcome-top,
+.xp-welcome-bottom {
+  position: relative;
+  z-index: 1;
+  background: var(--xp-band);
+}
+
+/* As linhas finas entre as faixas: branca em cima, laranja embaixo, as duas
+   sumindo nas pontas. */
+.xp-welcome-top::after,
+.xp-welcome-bottom::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.xp-welcome-top::after {
+  bottom: -2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0%, #fff 30%, #cfdcff 60%, rgba(255, 255, 255, 0) 100%);
+}
+
+.xp-welcome-bottom {
+  background: linear-gradient(180deg, #0d3aa8 0%, var(--xp-band) 18%, var(--xp-band) 100%);
+}
+
+.xp-welcome-bottom::before {
+  top: 0;
+  background: linear-gradient(90deg, rgba(248, 150, 50, 0) 0%, #f99736 26%, #ffd0a0 50%, #f99736 74%, rgba(248, 150, 50, 0) 100%);
+}
+
+.xp-welcome-mid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  min-height: 0;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse 46% 56% at 7% 6%, rgba(170, 198, 255, 0.62) 0%, rgba(150, 180, 250, 0.22) 45%, rgba(150, 180, 250, 0) 100%),
+    var(--xp-field);
+}
+
+.xp-welcome-brand {
+  justify-self: end;
+  padding: 0 clamp(24px, 4vw, 56px);
+  text-align: right;
+}
+
+.xp-welcome-mark {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.xp-welcome-os {
+  font-family: var(--xp-mark);
+  font-size: 48px;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 1px 2px 3px rgba(0, 20, 90, 0.35);
+}
+
+.xp-welcome-begin {
+  margin: 22px 0 0;
+  font-size: 17px;
+  text-shadow: 1px 1px 2px rgba(0, 20, 90, 0.35);
+}
+
+.xp-welcome-divider {
+  align-self: stretch;
+  margin: 8vh 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 30%, rgba(255, 255, 255, 0.8) 70%, rgba(255, 255, 255, 0) 100%);
+}
+
+.xp-welcome-users {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 24px 0 24px clamp(20px, 3vw, 40px);
+  list-style: none;
+}
+
+.xp-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 360px);
+  padding: 8px 32px 8px 8px;
+  border: 0;
+  border-radius: 9px 0 0 9px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xp-user:hover {
+  background: linear-gradient(90deg, rgba(0, 48, 156, 0.5) 0%, rgba(0, 48, 156, 0.22) 55%, rgba(0, 48, 156, 0) 100%);
+}
+
+.xp-user:focus-visible,
+.is-open > .xp-user {
+  outline: none;
+  background: linear-gradient(90deg, #00309c 0%, rgba(0, 48, 156, 0.6) 55%, rgba(0, 48, 156, 0) 100%);
+}
+
+.xp-user-frame {
+  flex: none;
+  display: block;
+  padding: 0;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 7px;
+  overflow: hidden;
+  line-height: 0;
+  box-shadow: 1px 2px 4px rgba(0, 20, 80, 0.45);
+  transition: border-color 0.15s ease;
+}
+
+.xp-user:hover .xp-user-frame,
+.xp-user:focus-visible .xp-user-frame,
+.is-open > .xp-user .xp-user-frame {
+  border-color: #ffcf3a;
+}
+
+.xp-user-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.xp-user-name {
+  font-size: 20px;
+  line-height: 1.15;
+  text-shadow: 1px 1px 2px rgba(0, 20, 90, 0.4);
+}
+
+.xp-user-role {
+  font-size: 12px;
+}
+
+.xp-user-login {
+  margin: 6px 0 4px 88px;
+}
+
+.xp-user-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.xp-user-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xp-user-pw {
+  width: 172px;
+  height: 25px;
+  padding: 0 6px;
+  border: 1px solid #1c3c95;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25);
+  color: #000;
+  font: 14px var(--xp-ui);
+  letter-spacing: 0.12em;
+}
+
+.xp-user-pw:focus {
+  outline: 2px solid #ffcf3a;
+  outline-offset: 0;
+}
+
+.xp-user-pw.is-shaking {
+  animation: xp-shake 0.42s ease;
+}
+
+@keyframes xp-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-6px);
+  }
+  36% {
+    transform: translateX(6px);
+  }
+  54% {
+    transform: translateX(-4px);
+  }
+  72% {
+    transform: translateX(3px);
+  }
+}
+
+.xp-user-go {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xp-user-go:hover svg {
+  filter: brightness(1.12);
+}
+
+.xp-user-go:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: 1px;
+}
+
+/* O balão amarelo das dicas, com a ponta para cima apontando o campo. */
+.xp-pwhint {
+  position: relative;
+  max-width: 250px;
+  margin: 14px 0 0;
+  padding: 8px 11px;
+  border: 1px solid #000;
+  border-radius: 8px;
+  background: #ffffe1;
+  box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.3);
+  color: #000;
+  font: 12px/1.35 var(--xp-ui);
+  animation: xp-appear 0.25s ease;
+}
+
+.xp-pwhint::before,
+.xp-pwhint::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.xp-pwhint::before {
+  top: -12px;
+  border-width: 0 0 12px 12px;
+  border-bottom-color: #000;
+}
+
+.xp-pwhint::after {
+  top: -10px;
+  left: 23px;
+  border-width: 0 0 11px 10px;
+  border-bottom-color: #ffffe1;
+}
+
+.xp-welcome-power {
+  position: absolute;
+  left: clamp(16px, 3vw, 36px);
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 15px var(--xp-ui);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.xp-welcome-power:hover span {
+  text-decoration: underline;
+}
+
+.xp-welcome-power:hover svg {
+  filter: brightness(1.15);
+}
+
+.xp-welcome-power:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: 1px;
+}
+
+/* O "Bem-vindo" grande e inclinado, sozinho no meio. */
+.xp-welcome.is-loading .xp-welcome-mid {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+}
+
+.xp-welcome-loading {
+  margin: 0 18% 0 0;
+  font-family: var(--xp-mark);
+  font-size: clamp(44px, 7vw, 76px);
+  font-style: italic;
+  line-height: 1;
+  text-shadow: 2px 3px 4px rgba(0, 16, 80, 0.45);
+  animation: xp-appear 0.35s ease;
+}
+
+@media (max-width: 640px) {
+  .xp-welcome-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 22px;
+    padding: 24px 0;
+  }
+
+  .xp-welcome-brand {
+    justify-self: auto;
+    padding: 0 20px;
+    text-align: center;
+  }
+
+  .xp-welcome-mark {
+    justify-content: center;
+  }
+
+  .xp-welcome-mark svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .xp-welcome-os {
+    font-size: 36px;
+  }
+
+  .xp-welcome-begin {
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  .xp-welcome-divider {
+    display: none;
+  }
+
+  .xp-welcome-users {
+    padding: 0 0 0 16px;
+  }
+
+  .xp-user {
+    width: 100%;
+    padding-right: 16px;
+  }
+
+  .xp-user-login {
+    margin-left: 84px;
+    margin-right: 16px;
+  }
+
+  .xp-user-pw {
+    width: min(172px, 100%);
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .xp-welcome-loading {
+    margin: 0;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Desligar o computador                                                    */
+/* ------------------------------------------------------------------------ */
+
+/* O véu: a tela de trás perde a cor devagar, como no XP. */
+.xp-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+  animation: xp-gray 1.1s ease both;
+}
+
+@keyframes xp-gray {
+  from {
+    background-color: rgba(0, 0, 0, 0);
+    -webkit-backdrop-filter: grayscale(0);
+    backdrop-filter: grayscale(0);
+  }
+  to {
+    background-color: rgba(0, 0, 0, 0.16);
+    -webkit-backdrop-filter: grayscale(1);
+    backdrop-filter: grayscale(1);
+  }
+}
+
+.xp-turnoff {
+  width: 312px;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid #001c66;
+  border-radius: 3px;
+  box-shadow: 4px 6px 18px rgba(0, 0, 0, 0.45);
+  font-family: var(--xp-ui);
+  color: #fff;
+  user-select: none;
+  animation: xp-appear 0.2s ease;
+}
+
+.xp-turnoff-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 10px 0 14px;
+  background: linear-gradient(180deg, #0d3bae 0%, var(--xp-band) 40%, #002a8a 100%);
+}
+
+.xp-turnoff-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.15) 0%, #fff 35%, #c9d8ff 70%, rgba(255, 255, 255, 0.2) 100%);
+}
+
+.xp-turnoff-title {
+  margin: 0;
+  font-family: var(--xp-title);
+  font-size: 18px;
+  font-weight: 400;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.xp-turnoff-logo {
+  flex: none;
+}
+
+.xp-turnoff-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  height: 112px;
+  padding: 0 8px;
+  background:
+    radial-gradient(ellipse 70% 90% at 8% 0%, rgba(190, 210, 255, 0.6) 0%, rgba(190, 210, 255, 0) 100%),
+    linear-gradient(180deg, #6283de 0%, var(--xp-field) 55%, #4766cc 100%);
+}
+
+.xp-turnoff-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 78px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #fff;
+  font: 11px var(--xp-ui);
+  text-shadow: 1px 1px 1px rgba(0, 16, 80, 0.45);
+  cursor: pointer;
+}
+
+.xp-turnoff-action svg {
+  transition: filter 0.12s ease;
+}
+
+.xp-turnoff-action:hover svg {
+  filter: brightness(1.15) saturate(1.1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.55));
+}
+
+.xp-turnoff-action:focus-visible {
+  outline: none;
+}
+
+.xp-turnoff-action:focus-visible span {
+  outline: 1px dotted #fff;
+  outline-offset: 1px;
+}
+
+.xp-turnoff-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 42px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, var(--xp-band) 0%, #002a8a 100%);
+}
+
+/* Um botão do Luna: claro, cantos redondos, borda azul-escura; o hover põe a
+   faixa dourada por dentro. */
+.xp-turnoff-cancel {
+  min-width: 75px;
+  height: 23px;
+  padding: 0 10px;
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f2ed 50%, #ecebe5 85%, #d6d0c5 100%);
+  color: #000;
+  font: 11px var(--xp-ui);
+  cursor: pointer;
+}
+
+.xp-turnoff-cancel:hover {
+  box-shadow:
+    inset 0 2px 0 #ffeab5,
+    inset 0 -2px 0 #e5a01a,
+    inset 2px 0 0 #fbd27b,
+    inset -2px 0 0 #fbd27b;
+}
+
+.xp-turnoff-cancel:active {
+  background: linear-gradient(180deg, #e2e1da 0%, #ecebe5 30%, #f6f5f2 100%);
+}
+
+.xp-turnoff-cancel:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+  box-shadow:
+    inset 0 1px 0 #cee7ff,
+    inset 0 -1px 0 #6982ee,
+    inset 1px 0 0 #b9d1fc,
+    inset -1px 0 0 #b9d1fc;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Desligado e em espera                                                    */
+/* ------------------------------------------------------------------------ */
+
+.xp-off {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  border: 0;
+  background: #000;
+  cursor: default;
+  outline: none;
+}
+
+.xp-off-safe {
+  max-width: 20em;
+  text-wrap: balance;
+  font: 700 clamp(22px, 3vw, 34px) / 1.3 Arial, Helvetica, sans-serif;
+  color: #e89c2c;
+  text-align: center;
+}
+
+.xp-off-hint {
+  font: 13px var(--xp-ui);
+  color: #8a8a8a;
+  opacity: 0;
+  animation: xp-appear 0.8s ease 2s forwards;
+}
+
+.xp-standby {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #000;
+  outline: none;
+}
+
+.xp-standby-led {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe2a0 0%, #ffad1f 45%, #c46d00 100%);
+  box-shadow: 0 0 8px 2px rgba(255, 166, 30, 0.55);
+  animation: xp-led 2.6s ease-in-out infinite;
+}
+
+@keyframes xp-led {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Tela azul                                                                */
+/* ------------------------------------------------------------------------ */
+
+.xp-bsod {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  overflow: auto;
+  padding: 6vh 4vw;
+  background: #0000aa;
+  color: #fff;
+  font: clamp(13px, 1.4vw, 20px) / 1.3 "Lucida Console", "Lucida Sans Typewriter", Monaco, "Courier New", monospace;
+  cursor: none;
+  outline: none;
+  user-select: none;
+  -webkit-font-smoothing: none;
+}
+
+.xp-bsod * {
+  cursor: none;
+}
+
+.xp-bsod-text {
+  max-width: 78ch;
+}
+
+.xp-bsod p {
+  margin: 0 0 1.3em;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Comum                                                                    */
+/* ------------------------------------------------------------------------ */
+
+@keyframes xp-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* A trilha parada com os blocos no meio: ainda se lê "carregando". */
+  .xp-boot-run {
+    animation: none;
+    transform: translateX(62px);
+  }
+
+  .xp-user-pw.is-shaking,
+  .xp-standby-led,
+  .xp-shade,
+  .xp-turnoff,
+  .xp-pwhint,
+  .xp-welcome-loading {
+    animation: none;
+  }
+
+  .xp-off-hint {
+    animation: none;
+    opacity: 1;
+  }
+}
