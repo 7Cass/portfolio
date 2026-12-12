@@ -1,12 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { copy, locales, type Locale } from "@/data/site"
+import { copy, locales, type Copy, type Locale } from "@/data/site"
 import { cn } from "@/lib/utils"
 import { APPS } from "./apps/registry"
 import { Icon } from "./icons"
 import { Menu } from "./Menu"
-import { isMuted, subscribeMuted, toggleMuted } from "./sound"
+import { chime } from "./chimes"
+import { DEFAULT_VOLUME, getVolume, isMuted, setMuted, setVolume, subscribeMuted } from "./sound"
 import { StartMenu } from "./StartMenu"
 import { useDesktop } from "./wm"
 import { DesktopPortal, systemMenu } from "./Window"
@@ -26,25 +27,91 @@ function subscribeMinute(onChange: () => void) {
 }
 const minuteNow = () => Math.floor(Date.now() / 60_000)
 
-/** O alto-falante da bandeja: clicar liga e desliga o som. */
-function Volume({ label }: { label: (muted: boolean) => string }) {
+const STEP_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"])
+
+/**
+ * O alto-falante da bandeja. Um clique abre o controle do XP: a régua de volume
+ * (soltar toca o "ding" no volume novo) e o Mudo. Clicar fora fecha.
+ */
+function Volume({ t }: { t: Copy["tray"] }) {
   const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false)
+  const volume = useSyncExternalStore(subscribeMuted, getVolume, () => DEFAULT_VOLUME)
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const slider = useRef<HTMLInputElement>(null)
+  const label = muted ? t.soundOff : `${t.volume}: ${Math.round(volume * 100)}%`
+
+  useEffect(() => {
+    if (!open) return
+    slider.current?.focus()
+    const down = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setOpen(false)
+      button.current?.focus()
+    }
+    document.addEventListener("pointerdown", down, true)
+    document.addEventListener("keydown", key)
+    return () => {
+      document.removeEventListener("pointerdown", down, true)
+      document.removeEventListener("keydown", key)
+    }
+  }, [open])
+
   return (
-    <button type="button" className="xp-tray-icon" aria-pressed={muted} title={label(muted)} aria-label={label(muted)} onClick={toggleMuted}>
-      <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true" focusable="false">
-        <path d="M2 5.5H5L8.5 2.5V13.5L5 10.5H2Z" fill="#e8e8e8" stroke="#3a3a3a" strokeWidth={0.9} strokeLinejoin="round" />
-        {muted ? (
-          <g stroke="#e3261b" strokeWidth={1.8} strokeLinecap="round">
-            <path d="M10.5 5.5L14.5 10.5M14.5 5.5L10.5 10.5" />
-          </g>
-        ) : (
-          <g fill="none" stroke="#fff" strokeWidth={1.1} strokeLinecap="round">
-            <path d="M10.5 5.6Q11.8 8 10.5 10.4" />
-            <path d="M12.3 4Q14.6 8 12.3 12" />
-          </g>
-        )}
-      </svg>
-    </button>
+    <div ref={root} className="xp-volume">
+      {open && (
+        <div className="xp-volume-pop" role="group" aria-label={t.volume}>
+          <p aria-hidden="true">{t.volume}</p>
+          <div className="xp-volume-rail">
+            <input
+              ref={slider}
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              className="xp-volume-slider"
+              aria-label={t.volume}
+              aria-valuetext={`${Math.round(volume * 100)}%`}
+              value={Math.round(volume * 100)}
+              onChange={(event) => setVolume(Number(event.target.value) / 100)}
+              onPointerUp={() => chime("ding")}
+              onKeyUp={(event) => STEP_KEYS.has(event.key) && chime("ding")}
+            />
+          </div>
+          <label className="xp-volume-mute">
+            <input type="checkbox" checked={muted} onChange={(event) => setMuted(event.target.checked)} />
+            {t.mute}
+          </label>
+        </div>
+      )}
+      <button
+        ref={button}
+        type="button"
+        className="xp-tray-icon"
+        aria-expanded={open}
+        title={label}
+        aria-label={label}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true" focusable="false">
+          <path d="M2 5.5H5L8.5 2.5V13.5L5 10.5H2Z" fill="#e8e8e8" stroke="#3a3a3a" strokeWidth={0.9} strokeLinejoin="round" />
+          {muted ? (
+            <g stroke="#e3261b" strokeWidth={1.8} strokeLinecap="round">
+              <path d="M10.5 5.5L14.5 10.5M14.5 5.5L10.5 10.5" />
+            </g>
+          ) : (
+            <g fill="none" stroke="#fff" strokeWidth={1.1} strokeLinecap="round">
+              <path d="M10.5 5.6Q11.8 8 10.5 10.4" />
+              <path d="M12.3 4Q14.6 8 12.3 12" />
+            </g>
+          )}
+        </svg>
+      </button>
+    </div>
   )
 }
 
@@ -165,7 +232,7 @@ export function Taskbar({
           >
             <Icon name="msn" size={16} />
           </button>
-          <Volume label={(muted) => (muted ? t.tray.soundOff : t.tray.soundOn)} />
+          <Volume t={t.tray} />
           <Clock locale={locale} />
         </div>
       </div>

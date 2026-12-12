@@ -111,6 +111,9 @@ function load(): Saved | null {
  * Antes de alguém arrastar, a posição é CSS (uma grade que flui em colunas),
  * igual no servidor e no cliente. Só vira número no primeiro arrasto.
  */
+/** O filtro do ícone selecionado (um por página: o desktop só monta uma vez). */
+const SELECTED_FILTER = "xp-selected-icon"
+
 export function DesktopIcons() {
   const { locale, open, notify } = useDesktop()
   const t = copy[locale]
@@ -482,6 +485,17 @@ export function DesktopIcons() {
           })}
         </div>
       )}
+
+      {/* O ícone selecionado do XP: metade dele, metade do azul de seleção do
+          esquema (o `--c-highlight`), só onde o ícone tem tinta. Fora da tela,
+          mas não em display:none, que o Chrome não pinta. */}
+      <svg className="xp-select-filter" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id={SELECTED_FILTER} colorInterpolationFilters="sRGB">
+          <feFlood className="xp-select-flood" result="tint" />
+          <feComposite in="tint" in2="SourceGraphic" operator="in" result="shape" />
+          <feComposite in="shape" in2="SourceGraphic" operator="arithmetic" k1={0} k2={0.5} k3={0.5} k4={0} />
+        </filter>
+      </svg>
 
       {band && (
         <div

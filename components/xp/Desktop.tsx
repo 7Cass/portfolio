@@ -6,8 +6,10 @@ import { BOOTED_KEY, SESSION_KEY } from "@/lib/themes"
 import { syncBrowserBar } from "@/lib/theme"
 import { APPS } from "./apps/registry"
 import { MsnToast } from "./apps/msn/Toast"
+import { chime } from "./chimes"
 import { DesktopIcons } from "./DesktopIcons"
 import { Eggs } from "./Eggs"
+import { SoftCursor } from "./SoftCursor"
 import { Boot } from "./screens/Boot"
 import { Bsod } from "./screens/Bsod"
 import { Off, Standby } from "./screens/Off"
@@ -16,12 +18,23 @@ import { Welcome } from "./screens/Welcome"
 import { Taskbar, type Balloon } from "./Taskbar"
 import { Wallpaper } from "./Wallpaper"
 import { Window } from "./Window"
-import { DesktopContext, focusedId, reduce, type AppId, type Desktop as DesktopApi, type Phase, type Toast, type Win } from "./wm"
+import { DesktopContext, focusedId, reduce, winId, type AppId, type Desktop as DesktopApi, type Phase, type Toast, type Win } from "./wm"
 
 /** A janela que vem aberta: o "Sobre mim" já diz quem é e o que faz. */
 const INITIAL: Win[] = [{ id: "about", app: "about", x: null, y: null, ...APPS.about.size, z: 1, min: false, max: false }]
 
 const BALLOON_KEY = "xp-balloon"
+let busyTimer = 0
+/** A seta com ampulheta enquanto o programa "abre", como no XP. */
+function busy() {
+  const root = document.documentElement
+  root.classList.add("is-busy")
+  window.clearTimeout(busyTimer)
+  busyTimer = window.setTimeout(() => root.classList.remove("is-busy"), 650)
+}
+
+/** Janelas do Explorer: abrir uma faz o "tec" de navegar. */
+const EXPLORER = new Set<AppId>(["projects", "project", "recycle"])
 /** O "João Pedro acabou de entrar", uma vez por sessão, depois do balão. */
 const SIGNIN_KEY = "xp-msn-signin"
 
@@ -53,6 +66,11 @@ export function Desktop({ locale }: { locale: Locale }) {
   /** Janela → o `z` dela quando pediu atenção; pisca até subir acima disso. */
   const [flashes, setFlashes] = useState<Record<string, number>>({})
   const cascade = useRef(0)
+  /** Janelas abertas agora, para o `open` saber se vai abrir uma nova. */
+  const openIds = useRef(new Set<string>())
+  useEffect(() => {
+    openIds.current = new Set(windows.map((w) => w.id))
+  }, [windows])
 
   const setPhase = useCallback((next: Phase) => {
     setPhaseState(next)
@@ -82,6 +100,7 @@ export function Desktop({ locale }: { locale: Locale }) {
   }, [])
 
   const notify = useCallback((title: string, body: string, onClick?: () => void) => {
+    chime("balloon")
     setBalloon({ title, body, onClick, key: Date.now() })
   }, [])
 
@@ -91,6 +110,8 @@ export function Desktop({ locale }: { locale: Locale }) {
 
   const open = useCallback((app: AppId, arg?: string) => {
     const def = APPS[app]
+    if (EXPLORER.has(app)) chime("navigate")
+    if (!openIds.current.has(winId(app, arg))) busy()
     // Cada janela nova nasce um degrau abaixo e à direita da anterior, como
     // no XP — senão elas se empilham exatamente uma sobre a outra.
     const step = (cascade.current++ % 6) * 26
@@ -228,10 +249,14 @@ export function Desktop({ locale }: { locale: Locale }) {
             setPhaseState("standby")
           }}
           onTurnOff={() => {
+            chime("shutdown")
             setTurnOff(false)
             setPhaseState("off")
           }}
-          onRestart={restart}
+          onRestart={() => {
+            chime("shutdown")
+            restart()
+          }}
         />
       )}
 
@@ -244,6 +269,7 @@ export function Desktop({ locale }: { locale: Locale }) {
       {phase === "bsod" && <Bsod locale={locale} onDismiss={restart} />}
 
       <Eggs />
+      <SoftCursor />
     </DesktopContext.Provider>
   )
 }

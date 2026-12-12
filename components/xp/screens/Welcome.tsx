@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
 import { copy, type Locale } from "@/data/site"
 import { Icon } from "../icons"
+import { chime } from "../chimes"
 import { Wordmark } from "./Boot"
 
 /** Quanto o "Bem-vindo" fica na tela antes da área de trabalho. */
@@ -92,7 +93,10 @@ export function Welcome({ locale, onLogin, onTurnOff }: { locale: Locale; onLogi
 
         <ul className="xp-welcome-users" role="list">
           <li>
-            <button ref={guest} type="button" className="xp-user" onClick={() => setMode("loading")}>
+            <button ref={guest} type="button" className="xp-user" onClick={() => {
+                chime("startup")
+                setMode("loading")
+              }}>
               <span className="xp-user-frame">
                 <Icon name="avatarGuest" size={56} />
               </span>

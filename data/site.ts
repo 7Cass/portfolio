@@ -341,7 +341,8 @@ const pt = {
   },
   tray: {
     language: "Idioma: português. Trocar para inglês",
-    soundOn: "Volume: ligado",
+    volume: "Volume",
+    mute: "Mudo",
     soundOff: "Volume: mudo",
     clock: "Relógio",
   },
@@ -679,7 +680,8 @@ const en: Copy = {
   },
   tray: {
     language: "Language: English. Switch to Portuguese",
-    soundOn: "Volume: on",
+    volume: "Volume",
+    mute: "Mute",
     soundOff: "Volume: muted",
     clock: "Clock",
   },

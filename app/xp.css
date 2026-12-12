@@ -14,6 +14,54 @@
  * meio dele, onde o texto assenta.
  */
 
+/* Cursores: a seta, a mão de link e a seta com ampulheta (abrindo programa),
+   desenhados em pixel por scripts/cursors/make.mjs (rode e cole aqui). Ficam
+   no `html`, não no `:root`: o primeiro `:root` é o do Azul (check-contrast). */
+html {
+  --cursor-arrow: image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAUCAYAAABWMrcvAAAAYklEQVR42p3TQQrAIBBD0Rxv7n+hlC6EkkYn4wd3vgo6BQDiIt5Avk0hVxPIbymklkC6OshdJ8hTO8guB5mksNuoy7+ToDLrt8mh4+ytL/W3JwDJaQriQa5g+mv6g9YEwYEHQxZJI/oRWosAAAAASUVORK5CYII=") 1x, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAoCAYAAADg+OpoAAAAiUlEQVR42tXXUQrAIAwD0B5v97/Q9jN/RF1cmzYW+v0gCKZmZve79EmH6GAu1IYJ1kBMsBZigBpQJKgFRYCakAfUhv6AZ0A74FkQAmpDgwowWzEI+BgvcIuhPgIAcncGDrSIxF1icqEFgEb8GWE6NAPCCmca1AZ9pu4I0yDvAYdGrwv1kdOALegBqHIkmJ4ouR4AAAAASUVORK5CYII=") 2x) 0 0, default;
+  --cursor-hand: image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAUCAYAAACAl21KAAAAY0lEQVR42t3USwoAIAgEUI/n/S9UEAV9tBx11YC7eEVaRHJKr1DKSBTbIf4Xct/VAkVQFRLQ69yYIGk8jp1e0WZNXWTJ3tk0iFAgFZoQVlvvPQ0M3U4DYZZ3mAcB9fwZGKiWCvBQTd7bRtIpAAAAAElFTkSuQmCC") 1x, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAoCAYAAACWwljjAAAAiUlEQVR42u3XSQrAIAwFUI/n/S/UgrQbsRjTTF/zIUvlocGhFHqurtwTBtQAfTxhcKD6VIISlCAtkPmBiQXygO4BIkDxQF8DREErl3MYEGmJ/2blGYMBmk0kldEVFA7Eat4jQaSeSpAVaADBAZnAOE/gM0CcrQoLUoFJfJ8ShAlSqH1Ab6pSxQbd7ok3hMGaA6kAAAAASUVORK5CYII=") 2x) 5 0, pointer;
+  --cursor-busy: image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAAAXCAYAAADk3wSdAAAAoElEQVR42rWUwQ2AIAxFO5JjMLJbuIMnJ/D6DSYkUFooBV7yT8THT0GIiEAbwA4xIqvFSKwUI2eVGJwVYkjMiqExI0YLrxg9PGJYGBX3RDy+e8qkIQsMEf8oSVqUuO63CitAUqvWLPGcRxVeoNrF0lYRFtIgfdg5eVWYCIbXS5ytsmZ6wHmTXxibZuIhRGEu9YpJapniHQMfR/fye8eh5gPKMMnnr8D40AAAAABJRU5ErkJggg==") 1x, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAuCAYAAABeUotNAAAA1UlEQVR42u3YwQ2AIAwFUEZyDEd2C3fw5AReMTFykNBSkGB/sck/ifEFilGcc87fUV9wUPVgLGgozWBMqGYwNlQj2AZUE9gWVAPYJvRLsG3oF+AxoD3BY0F7gG1DE78wVH5oEsRAZyK+UYxA4xsEUHbF1u0QhZkAUCgzsPYn8Lq+L5Mo3ARgQbkpF/ayqAUKgPhQckDjA4sHuOT5MNBQ2QEtW4B5HWULBvr2ADi3dA9gWPoEeFxo3DIiIAXtAYaBilokBsbpublgoc0/nIeHUputNhjQE9cGJ8ZjJjlCAAAAAElFTkSuQmCC") 2x) 0 0, progress;
+  --cursor-nwse: image-set(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYklEQVR42r2TSwoAMQhDczzvf6F00wFx/LbDCK7ER0gUJAmAUaGqB+D1nskRQCmYA8zytYK+BxbWgngpjCBmUSpIFLFowzKIVpwaHEHGN5KlVAIyyD8KPvmT4EP7HpiIX70Ai0RMQTX7RLoAAAAASUVORK5CYII=") 1x, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAhklEQVR42u3XSwpAIQgFUJfX/jfUg2jQQM2sl6IJd1gd6CNB7QUALasFu+UOIM0wrvQkASBbkATALJwEwEDuXsNrgBnsGMQdgHly/4G4AVDXbBcybWLmgKEKEXQiKYTaYuwBMweozoygXZ9t4+aAVUhcgBYSB/DOwPtPKL5wwQCCJiaNLeADstsxEDfWi1cAAAAASUVORK5CYII=") 2x) 7 7, nwse-resize;
+  cursor: var(--cursor-arrow);
+}
+/* O navegador dá aos controles o cursor dele (botão, rótulo, caixa): aqui
+   todos herdam o do XP, que nos botões é a seta — a mão é só de link. */
+button,
+label,
+select,
+summary,
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  cursor: inherit;
+}
+a[href] {
+  cursor: var(--cursor-hand);
+}
+input[type="text"],
+input[type="email"],
+input[type="search"],
+input:not([type]),
+textarea {
+  cursor: text;
+}
+html.is-busy,
+html.is-busy * {
+  cursor: var(--cursor-busy) !important;
+}
+/* O cursor desenhado pela página na faixa da borda (SoftCursor.tsx). */
+.xp-soft-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  display: none;
+  background: no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  will-change: transform;
+}
+
 :root {
   --font-ui: Tahoma, Verdana, "Segoe UI", Geneva, "DejaVu Sans", sans-serif;
   --font-caption: "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", "Fira Sans", Tahoma, sans-serif;
@@ -910,7 +958,7 @@ button {
   background: none;
   border: 0;
   color: #fff;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-icon-art {
   position: relative;
@@ -938,8 +986,18 @@ button {
   color: var(--c-highlight-text);
   text-shadow: none;
 }
-.xp-icon[aria-pressed="true"] .xp-icon-art > svg:first-child {
-  filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.55)) sepia(1) hue-rotate(185deg) saturate(3) brightness(0.8);
+.xp-icon[aria-pressed="true"] .xp-icon-art,
+.xp-icon.is-ghost .xp-icon-art {
+  filter: url(#xp-selected-icon);
+}
+.xp-select-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.xp-select-flood {
+  flood-color: var(--c-highlight);
 }
 .xp-icon:focus-visible {
   outline: none;
@@ -1037,7 +1095,7 @@ html.restoring .xp-windows {
   padding: 0;
   border: 0;
   background: none;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-title {
   flex: 1;
@@ -1205,7 +1263,7 @@ html.restoring .xp-windows {
   bottom: 0;
   width: 16px;
   height: 16px;
-  cursor: nwse-resize;
+  cursor: var(--cursor-nwse);
   touch-action: none;
 }
 
@@ -1259,7 +1317,7 @@ html.restoring .xp-windows {
   color: #000;
   font: 12px var(--font-ui);
   text-decoration: none;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-button:hover:not(:disabled) {
   box-shadow: var(--button-hover);
@@ -1445,7 +1503,7 @@ html.restoring .xp-windows {
   background: none;
   color: #000;
   text-decoration: none;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-toolbutton:hover {
   border-color: rgba(0, 0, 0, 0.15);
@@ -1563,7 +1621,7 @@ html.restoring .xp-windows {
   color: var(--c-pane-body-text);
   text-align: left;
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
 }
 .xp-taskpane-list a:hover,
 .xp-taskpane-list button:hover {
@@ -1621,7 +1679,7 @@ html.restoring .xp-windows {
   color: #000;
   text-align: center;
   text-decoration: none;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-file-name {
   padding: 0 3px;
@@ -1776,7 +1834,7 @@ a.xp-file:hover .xp-file-name {
   border: 0;
   background: none;
   color: var(--c-link);
-  cursor: pointer;
+  cursor: var(--cursor-hand);
 }
 .xp-status-link:hover {
   text-decoration: underline;
@@ -1838,7 +1896,7 @@ a.xp-file:hover .xp-file-name {
   border: 0;
   background: none;
   text-align: left;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-row-button svg {
   flex: none;
@@ -1997,7 +2055,7 @@ a.xp-file:hover .xp-file-name {
   border: 0;
   background: none;
   color: inherit;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-menubar-item:hover,
 .xp-menubar-item[aria-expanded="true"] {
@@ -2151,7 +2209,7 @@ a.xp-file:hover .xp-file-name {
   color: var(--start-text);
   font: italic bold 19px var(--font-brand);
   text-shadow: var(--start-shadow);
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-start svg {
   filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.45));
@@ -2219,7 +2277,7 @@ a.xp-file:hover .xp-file-name {
   background: var(--task-bg);
   box-shadow: var(--task-shadow);
   color: var(--c-task-text);
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-task span {
   overflow: hidden;
@@ -2292,10 +2350,109 @@ a.xp-file:hover .xp-file-name {
   border: 0;
   border-radius: 2px;
   background: none;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-tray-icon:hover {
   background: rgba(255, 255, 255, 0.18);
+}
+
+/* O controle de volume que sobe do alto-falante: régua vertical e o Mudo. */
+.xp-volume {
+  position: relative;
+  display: inline-flex;
+}
+.xp-volume-pop {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  z-index: 16;
+  width: 74px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px 7px;
+  border: 1px solid #808080;
+  background: var(--c-face);
+  color: var(--c-text);
+  font: 11px var(--font-ui);
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.35);
+  translate: -50% 0;
+  animation: xp-balloon 0.12s ease-out;
+}
+.xp-volume-pop p {
+  margin: 0;
+}
+/* As marcas da régua ficam à esquerda, como no XP. */
+.xp-volume-rail {
+  position: relative;
+  height: 108px;
+  padding-left: 9px;
+  background: repeating-linear-gradient(to bottom, #8a8a8a 0 1px, transparent 1px 10.4px) left 4px top 9px / 5px 91px no-repeat;
+}
+.xp-volume-slider {
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 22px;
+  height: 108px;
+  margin: 0;
+  background: transparent;
+  cursor: var(--cursor-arrow);
+}
+.xp-volume-slider::-webkit-slider-runnable-track {
+  width: 4px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    inset 1px 1px #9d9c99,
+    inset -1px -1px #f3f3ef;
+}
+.xp-volume-slider::-moz-range-track {
+  width: 4px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    inset 1px 1px #9d9c99,
+    inset -1px -1px #f3f3ef;
+}
+.xp-volume-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 21px;
+  height: 11px;
+  margin-left: -8.5px;
+  border: 1px solid #8c8c8c;
+  border-radius: 3px;
+  background: linear-gradient(to right, #fff, #ecebe6 60%, #d6d3ca);
+  box-shadow: inset 0 -2px #21a121;
+}
+.xp-volume-slider::-moz-range-thumb {
+  width: 19px;
+  height: 9px;
+  border: 1px solid #8c8c8c;
+  border-radius: 3px;
+  background: linear-gradient(to right, #fff, #ecebe6 60%, #d6d3ca);
+  box-shadow: inset 0 -2px #21a121;
+}
+.xp-volume-slider:hover::-webkit-slider-thumb {
+  box-shadow: inset 0 -2px #f8b636;
+}
+.xp-volume-slider:focus {
+  outline: none;
+}
+.xp-volume-slider:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: 1px;
+}
+.xp-volume-mute {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.xp-volume-mute input {
+  margin: 0;
+  accent-color: #21a121;
 }
 .xp-lang {
   height: 18px;
@@ -2306,7 +2463,7 @@ a.xp-file:hover .xp-file-name {
   background: rgba(0, 0, 0, 0.12);
   color: inherit;
   font: bold 11px var(--font-ui);
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-lang:hover {
   background: rgba(255, 255, 255, 0.2);
@@ -2321,7 +2478,7 @@ a.xp-file:hover .xp-file-name {
   min-width: 38px;
   text-align: center;
   white-space: nowrap;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 /* --- Menu Iniciar ----------------------------------------------------- */
@@ -2433,7 +2590,7 @@ a.xp-file:hover .xp-file-name {
   background: none;
   color: inherit;
   text-align: left;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-startmenu-left .xp-start-item {
   min-height: 38px;
@@ -2564,7 +2721,7 @@ a.xp-file:hover .xp-file-name {
   border-radius: 3px;
   background: none;
   color: inherit;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-startmenu-foot button:hover,
 .xp-startmenu-foot button:focus-visible {
@@ -2605,7 +2762,7 @@ a.xp-file:hover .xp-file-name {
   color: inherit;
   text-align: left;
   white-space: nowrap;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-menu.has-icons .xp-menu-item {
   gap: 6px;
@@ -2752,7 +2909,7 @@ a.xp-file:hover .xp-file-name {
   color: #000;
 }
 button.xp-balloon-body {
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   color: var(--c-link);
   text-decoration: underline;
 }
@@ -2890,7 +3047,7 @@ button.xp-balloon-body {
   font: inherit;
   color: #000;
   text-align: left;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-msn-contact:hover {
   border-color: #c3d4ee;
@@ -2956,7 +3113,7 @@ button.xp-balloon-body {
   font: 11px var(--font-ui);
   color: #1d3a6c;
   text-decoration: none;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-msn-tool:not(.is-scenery):hover {
   border-color: #8ea6cc;
@@ -3029,7 +3186,7 @@ button.xp-balloon-body {
   font: inherit;
   color: #0033cc;
   text-decoration: underline;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
 }
 .xp-msn-note {
   margin: 0 0 6px;
@@ -3059,7 +3216,7 @@ button.xp-balloon-body {
   border: 1px solid transparent;
   border-radius: 3px;
   background: none;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-msn-fmt:not(.is-scenery):hover,
 .xp-msn-fmt[aria-expanded="true"] {
@@ -3093,7 +3250,7 @@ button.xp-balloon-body {
   padding: 0;
   border: 1px solid transparent;
   background: none;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-msn-picker button:hover,
 .xp-msn-picker button:focus-visible {
@@ -3212,7 +3369,7 @@ button.xp-balloon-body {
     linear-gradient(45deg, transparent 44%, #fff 44% 56%, transparent 56%),
     linear-gradient(-45deg, transparent 44%, #fff 44% 56%, transparent 56%),
     #d8562a;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-msn-toast-body {
   display: flex;
@@ -3226,7 +3383,7 @@ button.xp-balloon-body {
   font: 12px var(--font-ui);
   color: #1d3a6c;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
 }
 .xp-msn-toast-body > span {
   display: -webkit-box;
@@ -3310,7 +3467,7 @@ button.xp-balloon-body {
   border-radius: 50%;
   background: radial-gradient(circle at 36% 30%, #b5d8ff 0%, #3079e2 50%, #123e9c 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3);
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-bh-reset.is-won {
   border-color: #155a0c;
@@ -3345,7 +3502,7 @@ button.xp-balloon-body {
   font: bold 14px var(--font-ui);
   line-height: 1;
   color: #1d3a6c;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-bh-cell:hover:not(.is-open) {
   background: linear-gradient(180deg, #ffffff 0%, #eef4fd 50%, #d9e6f8 100%);
@@ -3406,7 +3563,7 @@ button.xp-balloon-body {
   background: rgba(0, 0, 0, 0.1);
   font: bold 22px Georgia, "Times New Roman", serif;
   color: rgba(190, 240, 205, 0.35);
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 .xp-kl-slot:focus,
 .xp-kl-card:focus {
@@ -3423,7 +3580,7 @@ button.xp-balloon-body {
   border-radius: 5px;
   background: none;
   box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.35);
-  cursor: default;
+  cursor: var(--cursor-arrow);
   transition:
     left 0.16s ease-out,
     top 0.16s ease-out;

@@ -136,10 +136,19 @@ janela padrão não piscar antes.
   ao clique direito, à barra de tarefas, ao menu de sistema e às cascatas do Iniciar.
 - `Taskbar.tsx` / `StartMenu.tsx` — Iniciar (também Ctrl+Esc), um botão por janela
   (clicar na da frente minimiza; clique direito = menu de sistema), clique direito no
-  vazio (cascata, mostrar a área de trabalho), bandeja com idioma, volume (`sound.ts`;
-  o Pinball obedece) e relógio (`useSyncExternalStore`, nada no servidor). O Iniciar
-  tem os fixados (categoria em negrito), os mais usados com ícone grande e as cascatas
-  "Todos os programas" (Acessórios, Jogos, Projetos) e "Documentos recentes".
+  vazio (cascata, mostrar a área de trabalho), bandeja com idioma, volume e relógio
+  (`useSyncExternalStore`, nada no servidor). O Iniciar tem os fixados (categoria em
+  negrito), os mais usados com ícone grande e as cascatas "Todos os programas"
+  (Acessórios, Jogos, Projetos) e "Documentos recentes".
+- **Som.** `sound.ts` é o volume do sistema: nível (começa em 60%, `xp-volume`) e mudo
+  (`xp-muted`); o alto-falante da bandeja abre o controle do XP (régua e Mudo; soltar
+  toca o "ding"). Todo som sai por `output()` — sistema, MSN e Pinball —, que não toca
+  antes do primeiro gesto na página (o navegador seguraria o som e o soltaria atrasado).
+  `chimes.ts` são os sons do sistema nos momentos do XP: entrar (o clique no usuário das
+  boas-vindas, o único som de "ligar" que o navegador deixa), fazer logoff, desligar e
+  reiniciar, a caixa de erro, o balão da bandeja, o "tec" ao abrir janela do Explorer e
+  a tela azul. **Compostos aqui** e sintetizados com WebAudio (ré maior com nona, sinos,
+  reverb gerado): nenhum arquivo, nenhuma melodia da Microsoft.
 - `DesktopIcons.tsx` — um clique seleciona, dois abrem; Enter e toque abrem direto
   (`event.detail === 0` é teclado). Arrastar move (com Ctrl, soma à seleção); arrastar
   no vazio, com o botão esquerdo **ou o direito**, desenha o retângulo de seleção.
@@ -150,6 +159,25 @@ janela padrão não piscar antes.
     com o botão direito só se resolve ao soltar, e o Chrome dispara `contextmenu` no
     `pointerdown` num sistema e no `pointerup` em outro. O evento `contextmenu` só abre
     menu pelo teclado e pelo toque longo.
+  - Selecionado, o ícone fica meio a meio com o azul de seleção do esquema: um filtro
+    SVG (`xp-selected-icon`) montado pelo próprio `DesktopIcons`, com o `flood-color`
+    lido do `--c-highlight` (troca sozinho com o esquema).
+- **Cursores** — seta, mão, seta com ampulheta e a seta dupla de redimensionar,
+  desenhados em pixel por `scripts/cursors/make.mjs` (a saída vai colada no topo de
+  `app/xp.css`, no bloco `html`). Use `var(--cursor-arrow)` / `var(--cursor-hand)`,
+  nunca `default` / `pointer`: o navegador mostraria o cursor do sistema. Botões e
+  rótulos herdam (`cursor: inherit`), e no XP botão é seta — a mão é de link. São PNG
+  1x e 2x num `image-set`, do tamanho exato do desenho.
+  - **A faixa da borda (`SoftCursor.tsx`).** Cursor de site que passaria da borda da
+    janela vira o do sistema no Chrome — medido até com uma seta de 16 px; não há CSS
+    que evite. A barra de tarefas tem 30 px e a seta, 20: a metade de baixo da barra
+    caía nisso. Nos 24 px de baixo e 22 da direita, cada `--cursor-*` vira um cursor
+    transparente de 1 px com o nome dentro, e a página desenha (no próprio evento, sem
+    esperar quadro) o PNG do cursor que o elemento pediu. Medido no navegador de verdade
+    com `screencapture -C` (a captura do Playwright não mostra cursor). Com o ponteiro
+    do macOS aumentado (Acessibilidade), o de verdade cresce e o desenhado não. Dentro de um iframe (os jogos) o
+  cursor é o da página de lá. Abrir um programa que não estava aberto põe a ampulheta por 650 ms
+  (`html.is-busy`, em `Desktop.open`).
 - `screens/` — Boot, Welcome, TurnOffDialog, Off/Standby, Bsod. CSS em
   `app/xp-screens.css`. O hook `useAnyInput` (em `Off.tsx`) fecha telas no `click`, não no
   `pointerdown` (senão o clique cai no ícone de baixo), com um tempo de carência.

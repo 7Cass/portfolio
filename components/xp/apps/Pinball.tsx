@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { copy } from "@/data/site"
 import { Menu } from "../Menu"
-import { isMuted } from "../sound"
+import { output } from "../sound"
 import { useDesktop, type Win } from "../wm"
 import { DMD_H, H, Pinball as Game, TW, TH, type Sound } from "./pinball/engine"
 import { stamp, textWidth } from "./pinball/font"
@@ -50,16 +50,15 @@ function paintDmd(lines: [string, string], scale: number) {
 
 /** Sons sintetizados na hora: nada baixado, nada copiado. */
 function makeSound() {
-  let ctx: AudioContext | null = null
   return (kind: Sound) => {
-    if (isMuted()) return
+    const sink = output()
+    if (!sink) return
+    const { ctx, out } = sink
     try {
-      ctx ??= new AudioContext()
-      if (ctx.state === "suspended") void ctx.resume()
       const t = ctx.currentTime
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
-      osc.connect(gain).connect(ctx.destination)
+      osc.connect(gain).connect(out)
       const tone: Record<Sound, [OscillatorType, number, number, number]> = {
         bumper: ["square", 220, 110, 0.08],
         sling: ["square", 330, 160, 0.05],
@@ -74,7 +73,7 @@ function makeSound() {
       osc.type = type
       osc.frequency.setValueAtTime(f0, t)
       osc.frequency.exponentialRampToValueAtTime(f1, t + len)
-      gain.gain.setValueAtTime(0.06, t)
+      gain.gain.setValueAtTime(0.15, t)
       gain.gain.exponentialRampToValueAtTime(0.0001, t + len)
       osc.start(t)
       osc.stop(t + len + 0.02)

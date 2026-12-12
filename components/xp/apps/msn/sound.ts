@@ -1,4 +1,4 @@
-import { isMuted } from "../../sound"
+import { output } from "../../sound"
 
 /**
  * Os sons do MSN, sintetizados na hora (nada de arquivo de som de ninguém):
@@ -7,20 +7,7 @@ import { isMuted } from "../../sound"
  */
 type Kind = "message" | "signin" | "nudge"
 
-let ctx: AudioContext | null = null
-
-function audio() {
-  if (isMuted() || typeof window === "undefined") return null
-  try {
-    ctx ??= new AudioContext()
-    if (ctx.state === "suspended") void ctx.resume()
-    return ctx
-  } catch {
-    return null
-  }
-}
-
-function note(a: AudioContext, freq: number, at: number, length: number, type: OscillatorType = "sine", gain = 0.14) {
+function note(a: AudioContext, out: AudioNode, freq: number, at: number, length: number, type: OscillatorType = "sine", gain = 0.3) {
   const osc = a.createOscillator()
   const amp = a.createGain()
   osc.type = type
@@ -28,23 +15,24 @@ function note(a: AudioContext, freq: number, at: number, length: number, type: O
   amp.gain.setValueAtTime(0, at)
   amp.gain.linearRampToValueAtTime(gain, at + 0.012)
   amp.gain.exponentialRampToValueAtTime(0.0001, at + length)
-  osc.connect(amp).connect(a.destination)
+  osc.connect(amp).connect(out)
   osc.start(at)
   osc.stop(at + length + 0.02)
 }
 
 export function play(kind: Kind) {
-  const a = audio()
-  if (!a) return
+  const sink = output()
+  if (!sink) return
+  const { ctx: a, out } = sink
   const t = a.currentTime + 0.01
   if (kind === "message") {
-    note(a, 1046.5, t, 0.22)
-    note(a, 1568, t + 0.09, 0.32)
+    note(a, out, 1046.5, t, 0.22)
+    note(a, out, 1568, t + 0.09, 0.32)
   } else if (kind === "signin") {
-    note(a, 659.3, t, 0.25, "triangle", 0.12)
-    note(a, 880, t + 0.11, 0.25, "triangle", 0.12)
-    note(a, 1318.5, t + 0.22, 0.4, "triangle", 0.1)
+    note(a, out, 659.3, t, 0.25, "triangle", 0.26)
+    note(a, out, 880, t + 0.11, 0.25, "triangle", 0.26)
+    note(a, out, 1318.5, t + 0.22, 0.4, "triangle", 0.22)
   } else {
-    for (let i = 0; i < 6; i++) note(a, i % 2 ? 150 : 120, t + i * 0.07, 0.09, "square", 0.05)
+    for (let i = 0; i < 6; i++) note(a, out, i % 2 ? 150 : 120, t + i * 0.07, 0.09, "square", 0.1)
   }
 }

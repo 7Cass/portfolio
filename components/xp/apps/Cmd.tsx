@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { copy, profile, projects } from "@/data/site"
 import { setTheme, unlockSecret, type Theme } from "@/lib/theme"
+import { chime } from "../chimes"
 import { useDesktop, type Win } from "../wm"
 
 /** Nomes que o comando `tema` aceita, nas duas línguas. */
@@ -73,6 +74,7 @@ export function Cmd({ win }: { win: Win }) {
       dispatch({ type: "close", id: win.id })
       return
     } else if (command === "format" || (command === "rm" && arg.includes("-rf")) || command === "del") {
+      chime("crash")
       setPhase("bsod")
       return
     } else if (command === "sudo") {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { copy, profile, projects } from "@/data/site"
 import { cn } from "@/lib/utils"
+import { chime } from "./chimes"
 import { Icon, type IconName } from "./icons"
 import { Menu, type MenuItem } from "./Menu"
 import { useDesktop, type AppId } from "./wm"
@@ -273,6 +274,7 @@ export function StartMenu({
           onPointerEnter={onHover(null)}
           onClick={() => {
             onClose(false)
+            chime("logoff")
             setPhase("welcome")
           }}
         >

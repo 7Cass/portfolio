@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { copy, profile, projects } from "@/data/site"
+import { chime } from "../chimes"
 import { Icon } from "../icons"
 import { useDesktop, type AppId, type Win } from "../wm"
 
@@ -94,7 +95,10 @@ export function Run({ win }: { win: Win }) {
     else if (/^mailto:/i.test(raw)) open("contact")
     else if (/^(https?:\/\/|www\.)\S+\.\S+/i.test(raw)) {
       window.open(raw.startsWith("www.") ? `https://${raw}` : raw, "_blank", "noopener,noreferrer")
-    } else open("msg", raw)
+    } else {
+      chime("error")
+      open("msg", raw)
+    }
   }
 
   return (
