@@ -145,6 +145,7 @@ export function StartMenu({
         leaf({ icon: "taskmgr", label: t.journey.title, app: "journey" }),
         leaf({ icon: "mail", label: t.contact.title, app: "contact" }),
         leaf({ icon: "run", label: t.start.run, app: "run" }),
+        leaf({ icon: "wordpad", label: t.wordpad.name, app: "cv" }),
       ],
     },
     {
@@ -202,7 +203,7 @@ export function StartMenu({
       </button>
       {entry.cascade === "recent" && cascade === "recent" && (
         <Menu
-          items={projectItems}
+          items={[leaf({ icon: "wordpadDoc", label: t.apps.cv, app: "cv" }), ...projectItems]}
           root={false}
           icons
           label={entry.label}

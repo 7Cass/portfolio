@@ -33,6 +33,8 @@ export type IconName =
   | "recycleFull"
   | "zip"
   | "document"
+  | "wordpad"
+  | "wordpadDoc"
   | "globe"
   | "people"
   | "back"
@@ -480,6 +482,41 @@ const ICONS: Record<IconName, Draw> = {
     <>
       <Shadow g={g} cy={44.5} rx={14} />
       <Page g={g} x={9.5} y={3.5} w={29} h={39.5} f={9} />
+    </>
+  ),
+
+  // O WordPad: um bloco de folha pautada com uma caneta-tinteiro deitada por cima.
+  wordpad: (g) => (
+    <>
+      <defs>
+        <Lin id={g.id("wb")} x2={1} y2={0} s={[[0, "#6aa3f2"], [0.45, "#2a62c9"], [1, "#163d8a"]]} />
+        <Lin id={g.id("wn")} s={[[0, "#ffe9a3"], [0.6, "#e2b13a"], [1, "#9a6c10"]]} />
+      </defs>
+      <Shadow g={g} cy={44.5} rx={16} />
+      <Page g={g} x={7.5} y={4.5} w={28} h={38} f={8} k="wp" />
+      <g transform="rotate(-38 28 27)">
+        <rect x={14} y={24.5} width={22} height={6} rx={3} fill={g.u("wb")} stroke="#0f2c66" strokeWidth={1.1} />
+        <rect x={30} y={24.5} width={3} height={6} fill="#e9c35a" stroke="#0f2c66" strokeWidth={0.8} />
+        <path d="M36 25L44.5 27.5L36 30Z" fill={g.u("wn")} stroke="#5f4307" strokeWidth={1} strokeLinejoin="round" />
+        <path d="M37.5 27.5H44" stroke="#5f4307" strokeWidth={0.7} />
+        <path d="M16 26.2H34" stroke="#fff" strokeOpacity={0.55} strokeWidth={1.1} strokeLinecap="round" />
+      </g>
+    </>
+  ),
+
+  // Um documento do WordPad: a folha, com a caneta pequena no canto.
+  wordpadDoc: (g) => (
+    <>
+      <defs>
+        <Lin id={g.id("db")} x2={1} y2={0} s={[[0, "#6aa3f2"], [0.45, "#2a62c9"], [1, "#163d8a"]]} />
+        <Lin id={g.id("dn")} s={[[0, "#ffe9a3"], [0.6, "#e2b13a"], [1, "#9a6c10"]]} />
+      </defs>
+      <Shadow g={g} cy={44.5} rx={14} />
+      <Page g={g} x={9.5} y={3.5} w={29} h={39.5} f={9} k="wd" />
+      <g transform="rotate(-40 33 36)">
+        <rect x={24} y={33.5} width={13} height={4.6} rx={2.3} fill={g.u("db")} stroke="#0f2c66" strokeWidth={1} />
+        <path d="M37 33.8L43 35.8L37 37.8Z" fill={g.u("dn")} stroke="#5f4307" strokeWidth={0.9} strokeLinejoin="round" />
+      </g>
     </>
   ),
 

@@ -164,7 +164,7 @@ export interface MsnReply {
   keys: string[]
   text: string
   /** Um link no fim da fala: abre um app do desktop ou um site. */
-  link?: { label: string; app?: "projects" | "journey" | "pinball"; href?: string }
+  link?: { label: string; app?: "projects" | "journey" | "pinball" | "cv"; href?: string }
 }
 
 /**
@@ -271,6 +271,36 @@ const pt = {
     suits: ["espadas", "copas", "ouros", "paus"],
     of: "de",
   },
+  wordpad: {
+    name: "WordPad",
+    document: "Currículo",
+    menu: ["Arquivo", "Editar", "Exibir", "Inserir", "Formatar", "Ajuda"],
+    new: "Novo",
+    open: "Abrir",
+    save: "Salvar como PDF",
+    print: "Imprimir",
+    preview: "Visualizar impressão",
+    exit: "Sair",
+    undo: "Desfazer",
+    cut: "Recortar",
+    copy: "Copiar",
+    paste: "Colar",
+    selectAll: "Selecionar tudo",
+    date: "Data/hora",
+    font: "Fonte",
+    size: "Tamanho da fonte",
+    script: "Ocidental",
+    bold: "Negrito",
+    italic: "Itálico",
+    underline: "Sublinhado",
+    letters: ["N", "I", "S"],
+    color: "Cor",
+    left: "Alinhar à esquerda",
+    center: "Centralizar",
+    right: "Alinhar à direita",
+    bullets: "Marcadores",
+    help: "Para obter Ajuda, pressione F1",
+  },
   msn: {
     title: "MSN Messenger",
     chat: "João Pedro - Conversa",
@@ -316,8 +346,8 @@ const pt = {
       },
       {
         keys: ["experiencia*", "curriculo", "cv", "carreira", "trajetoria", "empresa*", "cargo", "senior", "pleno", "junior"],
-        text: "fullstack pleno na CIPA desde 2025, júnior lá desde 2021. o resto tá aqui:",
-        link: { label: "Trajetória", app: "journey" },
+        text: "fullstack pleno na CIPA desde 2025, júnior lá desde 2021. o currículo completo tá aqui:",
+        link: { label: "Currículo", app: "cv" },
       },
       {
         keys: ["email", "e-mail", "contato", "telefone", "whats*", "zap", "falar com"],
@@ -378,6 +408,7 @@ const pt = {
     solitaire: "Paciência",
     bughunt: "Caça-Bugs",
     klondike: "Klondike",
+    cv: "Currículo",
   },
   about: {
     tab: "Geral",
@@ -610,6 +641,36 @@ const en: Copy = {
     suits: ["spades", "hearts", "diamonds", "clubs"],
     of: "of",
   },
+  wordpad: {
+    name: "WordPad",
+    document: "Resume",
+    menu: ["File", "Edit", "View", "Insert", "Format", "Help"],
+    new: "New",
+    open: "Open",
+    save: "Save as PDF",
+    print: "Print",
+    preview: "Print Preview",
+    exit: "Exit",
+    undo: "Undo",
+    cut: "Cut",
+    copy: "Copy",
+    paste: "Paste",
+    selectAll: "Select All",
+    date: "Date/Time",
+    font: "Font",
+    size: "Font Size",
+    script: "Western",
+    bold: "Bold",
+    italic: "Italic",
+    underline: "Underline",
+    letters: ["B", "I", "U"],
+    color: "Color",
+    left: "Align Left",
+    center: "Center",
+    right: "Align Right",
+    bullets: "Bullets",
+    help: "For Help, press F1",
+  },
   msn: {
     title: "MSN Messenger",
     chat: "João Pedro - Conversation",
@@ -655,8 +716,8 @@ const en: Copy = {
       },
       {
         keys: ["experience", "resume", "cv", "career", "company", "senior", "junior", "years"],
-        text: "mid-level fullstack at CIPA since 2025, junior there since 2021. the rest is here:",
-        link: { label: "Experience", app: "journey" },
+        text: "mid-level fullstack at CIPA since 2025, junior there since 2021. the full resume is here:",
+        link: { label: "Resume", app: "cv" },
       },
       {
         keys: ["email", "e-mail", "contact", "phone", "whatsapp", "reach"],
@@ -717,6 +778,7 @@ const en: Copy = {
     solitaire: "Solitaire",
     bughunt: "Bug Hunt",
     klondike: "Klondike",
+    cv: "Resume",
   },
   about: {
     tab: "General",

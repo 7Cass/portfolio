@@ -31,6 +31,7 @@ export type AppId =
   | "deploy"
   | "run"
   | "msg"
+  | "cv"
   | "msn"
   | "chat"
   | "mines"

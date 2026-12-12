@@ -55,3 +55,55 @@ export function GameMenuBar({ label, items, onFocusBack }: { label: string; item
     </div>
   )
 }
+
+/**
+ * Barra de menu com alguns menus de verdade (os de `menus`) e o resto cenário
+ * (`rest`, só texto). Passar o mouse de um menu aberto para o vizinho abre o
+ * vizinho, como no XP.
+ */
+export function AppMenuBar({
+  menus,
+  rest = [],
+  onFocusBack,
+}: {
+  menus: { label: string; items: MenuItem[] }[]
+  rest?: string[]
+  onFocusBack?: () => void
+}) {
+  const [open, setOpen] = useState<number | null>(null)
+  return (
+    <div className="xp-menubar xp-menubar-live">
+      {menus.map((menu, i) => (
+        <div key={menu.label} className="xp-menubar-slot">
+          <button
+            type="button"
+            className="xp-menubar-item"
+            aria-haspopup="menu"
+            aria-expanded={open === i}
+            onClick={() => setOpen((o) => (o === i ? null : i))}
+            onPointerEnter={() => open !== null && open !== i && setOpen(i)}
+          >
+            <u>{menu.label[0]}</u>
+            {menu.label.slice(1)}
+          </button>
+          {open === i && (
+            <Menu
+              items={menu.items}
+              style={{ left: 0, top: "100%" }}
+              onClose={(refocus) => {
+                setOpen((o) => (o === i ? null : o))
+                if (!refocus) onFocusBack?.()
+              }}
+            />
+          )}
+        </div>
+      ))}
+      {rest.map((item) => (
+        <span key={item} aria-hidden="true">
+          <u>{item[0]}</u>
+          {item.slice(1)}
+        </span>
+      ))}
+    </div>
+  )
+}

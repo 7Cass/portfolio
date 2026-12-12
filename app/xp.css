@@ -3628,3 +3628,170 @@ button.xp-balloon-body {
   font: bold 16px var(--font-caption);
   color: #1d3a6c;
 }
+
+/* --- WordPad (o currículo) -------------------------------------------- */
+
+.xp-wp {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-face);
+}
+.xp-wp-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-height: 28px;
+  padding: 2px 4px;
+  border-bottom: 1px solid #d8d2bd;
+  box-shadow: 0 1px #fff;
+}
+.xp-wp-tool {
+  flex: none;
+  width: 24px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: none;
+  color: #000;
+}
+.xp-wp-tool:hover {
+  border-color: #fff #a0a0a0 #a0a0a0 #fff;
+}
+.xp-wp-tool:active,
+.xp-wp-tool[aria-pressed="true"] {
+  border-color: #a0a0a0 #fff #fff #a0a0a0;
+  background: repeating-conic-gradient(#fff 0 25%, var(--c-face) 0 50%) 0 0 / 2px 2px;
+}
+.xp-wp-tool:active > *,
+.xp-wp-tool[aria-pressed="true"] > * {
+  translate: 1px 1px;
+}
+.xp-wp-tool:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -3px;
+}
+.xp-wp-letter {
+  font: bold 14px/1 "Times New Roman", Times, serif;
+  text-decoration: none;
+}
+.xp-wp-letter.is-italic {
+  font-style: italic;
+  font-weight: bold;
+}
+u.xp-wp-letter {
+  text-decoration: underline;
+}
+.xp-wp-sep {
+  flex: none;
+  width: 2px;
+  height: 20px;
+  margin: 0 4px;
+  border-left: 1px solid #a0a0a0;
+  border-right: 1px solid #fff;
+}
+.xp-wp-combo {
+  flex: none;
+  height: 21px;
+  padding: 0 2px;
+  border: 1px solid var(--c-field-border, #7f9db9);
+  background: #fff;
+  color: #000;
+  font: 11px var(--font-ui);
+}
+.xp-wp-font {
+  width: 150px;
+}
+.xp-wp-size {
+  width: 46px;
+  margin-left: 4px;
+}
+.xp-wp-script {
+  width: 104px;
+  margin-left: 4px;
+}
+.xp-wp-colorwrap {
+  position: relative;
+  display: inline-flex;
+}
+.xp-wp-palette {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(8, 14px);
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #808080;
+  background: var(--c-face);
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
+}
+.xp-wp-palette button {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid #808080;
+}
+.xp-wp-palette button:hover {
+  outline: 1px solid #000;
+}
+
+/* A régua, em centímetros (37,8 px), começando onde começa o texto. */
+.xp-wp-ruler {
+  flex: none;
+  height: 24px;
+  padding: 4px 0 4px 24px;
+  overflow: hidden;
+  border-bottom: 1px solid #a0a0a0;
+}
+.xp-wp-scale {
+  position: relative;
+  height: 15px;
+  border: 1px solid #808080;
+  border-right: 0;
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(37.8px - 1px), #000 calc(37.8px - 1px) 37.8px) 0 100% / 100% 4px no-repeat,
+    repeating-linear-gradient(to right, transparent 0 calc(9.45px - 1px), #6b6b6b calc(9.45px - 1px) 9.45px) 0 100% / 100% 2px no-repeat,
+    #fff;
+}
+.xp-wp-scale span {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  font: 9px/11px var(--font-ui);
+  color: #000;
+}
+
+.xp-wp-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  box-shadow: inset 1px 1px #404040;
+  background: #fff;
+}
+.xp-wp-page iframe {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .xp-wp-format,
+  .xp-wp-ruler {
+    display: none;
+  }
+  .xp-wp-bar {
+    overflow-x: auto;
+  }
+}

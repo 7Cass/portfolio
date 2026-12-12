@@ -37,6 +37,13 @@ const PROGRAMS: Record<string, AppId> = {
   outlook: "contact",
   mail: "contact",
   winver: "about",
+  wordpad: "cv",
+  "wordpad.exe": "cv",
+  write: "cv",
+  curriculo: "cv",
+  "currículo": "cv",
+  cv: "cv",
+  resume: "cv",
   "sysdm.cpl": "about",
 }
 

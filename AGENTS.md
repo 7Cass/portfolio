@@ -129,6 +129,13 @@ janela padrão não piscar antes.
     "acabou de entrar" uma vez por sessão (`xp-msn-signin`), e "diz:" quando chega
     mensagem com a conversa atrás. Nesse caso o botão da barra pisca em laranja
     (`flash()`): pisca até a janela subir acima do `z` que tinha quando pediu atenção.
+  - **Currículo** (`WordPad.tsx`, `cv`) — o currículo no WordPad: o HTML do currículo
+    num iframe do próprio site em `designMode` (dá para editar e formatar na tela, nada
+    é salvo; na tela de toque fica só leitura). Salvar e Visualizar impressão entregam o
+    PDF. Os arquivos (`public/cv/`) saem de `scripts/cv/build.mjs`, que lê o currículo
+    de fora do repositório (`../Joao-Pedro-Arruda-Curriculo.html` e `-Resume.html`),
+    **tira o telefone** e gera o PDF com o Playwright (ver o cabeçalho do script).
+    Mudou o currículo, rode o script de novo.
   - **Executar** (Iniciar → Executar...) — `cmd`, `pinball`, `taskmgr`, `control`,
     `winver`, nome de projeto, URL; o resto abre a caixa de erro (`msg`, cujo argumento
     é o nome digitado).

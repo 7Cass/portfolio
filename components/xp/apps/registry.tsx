@@ -17,6 +17,7 @@ import { BugHunt } from "./BugHunt"
 import { Klondike } from "./Klondike"
 import { Msg, Run } from "./Run"
 import { Chat, Contacts } from "./Messenger"
+import { WordPad } from "./WordPad"
 
 export interface AppDef {
   title: (t: Copy, arg?: string) => string
@@ -64,4 +65,5 @@ export const APPS: Record<AppId, AppDef> = {
   // Os próprios: o Caça-Bugs acerta o tamanho da janela pelo tabuleiro.
   bughunt: { title: (t) => t.apps.bughunt, icon: "bughunt", size: { w: 400, h: 500 }, resizable: false, Component: BugHunt },
   klondike: { title: (t) => t.apps.klondike, icon: "klondike", size: { w: 640, h: 500 }, Component: Klondike },
+  cv: { title: (t) => `${t.wordpad.document} - ${t.wordpad.name}`, icon: "wordpad", size: { w: 760, h: 600 }, Component: WordPad },
 }

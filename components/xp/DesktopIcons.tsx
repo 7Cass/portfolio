@@ -20,6 +20,7 @@ const ITEMS: Item[] = [
   { key: "projects", icon: "folder", label: (t) => t.projects, kind: "folder", app: "projects" },
   { key: "journey", icon: "taskmgr", label: (t) => t.journey, kind: "program", app: "journey" },
   { key: "contact", icon: "mail", label: (t) => t.contact, kind: "program", app: "contact" },
+  { key: "cv", icon: "wordpadDoc", label: (t) => t.cv, kind: "program", app: "cv" },
   { key: "cmd", icon: "cmd", label: (t) => t.cmd, kind: "program", app: "cmd" },
   { key: "github", icon: "globe", label: (t) => t.github, kind: "shortcut", shortcut: true, href: profile.github },
   { key: "linkedin", icon: "people", label: (t) => t.linkedin, kind: "shortcut", shortcut: true, href: profile.linkedin },
