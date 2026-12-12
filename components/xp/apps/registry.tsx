@@ -33,7 +33,7 @@ export interface AppDef {
 
 /** Cada app: o nome na barra de título, o ícone, o tamanho de nascença e o conteúdo. */
 export const APPS: Record<AppId, AppDef> = {
-  about: { title: (t) => t.apps.about, icon: "computer", size: { w: 440, h: 470 }, resizable: false, Component: About },
+  about: { title: (t) => t.apps.about, icon: "computer", size: { w: 440, h: 560 }, resizable: false, Component: About },
   projects: { title: (t) => t.apps.projects, icon: "folderOpen", size: { w: 720, h: 470 }, Component: Projects },
   project: {
     title: (_t, arg) => projects.find((p) => p.slug === arg)?.name ?? "",

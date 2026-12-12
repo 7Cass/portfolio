@@ -1,9 +1,8 @@
 import { ImageResponse } from "next/og"
-import { flagSvg } from "@/lib/flag"
+import { copy, profile, type Locale } from "@/data/site"
+import { flagSvg } from "./flag"
 
-export const alt = "João Pedro Arruda — Desenvolvedor Fullstack"
-export const size = { width: 1200, height: 630 }
-export const contentType = "image/png"
+export const ogSize = { width: 1200, height: 630 }
 
 /*
  * O card social: uma janela do JP XP sobre o céu e o morro. next/og não lê
@@ -16,7 +15,9 @@ const TITLE = "linear-gradient(to bottom, #0058eb 0%, #3f97ff 4%, #0054e3 20%, #
 const TASKBAR = "linear-gradient(to bottom, #3888e9 0%, #2257d5 18%, #2663e0 90%, #1941a5 100%)"
 const START = "linear-gradient(to bottom, #388537 0%, #6fb06e 8%, #3c983b 26%, #47ac47 62%, #327446 100%)"
 
-export default function OpengraphImage() {
+/** O card de uma língua: o mesmo "Sobre mim" que abre na área de trabalho. */
+export function ogImage(locale: Locale) {
+  const t = copy[locale]
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: SKY }}>
@@ -73,7 +74,7 @@ export default function OpengraphImage() {
               fontWeight: 700,
             }}
           >
-            JP XP — Sobre mim
+            JP XP — {t.apps.about}
           </div>
           <div
             style={{
@@ -85,14 +86,15 @@ export default function OpengraphImage() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- next/og só desenha <img> */}
               <img src={flagSvg(112)} width={112} height={112} alt="" />
               <div style={{ display: "flex", flexDirection: "column" }}>
-                <div style={{ fontSize: 68, fontWeight: 800, letterSpacing: -2, color: "#0a246a" }}>João Pedro Arruda</div>
-                <div style={{ fontSize: 30, color: "#4d4b43" }}>Desenvolvedor fullstack</div>
+                <div style={{ fontSize: 68, fontWeight: 800, letterSpacing: -2, color: "#0a246a" }}>{profile.name}</div>
+                <div style={{ fontSize: 30, color: "#4d4b43" }}>{t.about.role}</div>
               </div>
             </div>
             <div style={{ marginTop: 30, fontSize: 28, lineHeight: 1.4, color: "#111" }}>
-              Construo o software que sua operação ainda faz na mão.
+              {t.about.manifesto}
             </div>
           </div>
         </div>
@@ -121,11 +123,11 @@ export default function OpengraphImage() {
               fontStyle: "italic",
             }}
           >
-            iniciar
+            {t.start.button.toLowerCase()}
           </div>
         </div>
       </div>
     ),
-    size
+    ogSize
   )
 }

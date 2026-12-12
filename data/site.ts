@@ -132,12 +132,12 @@ export const journey: Job[] = [
   {
     period: "2025 — ",
     company: "CIPA Participações e Administração",
-    role: { pt: "Desenvolvedor Fullstack Pleno", en: "Mid-level Fullstack Developer" },
+    role: { pt: "Desenvolvedor Full Stack Pleno", en: "Full Stack Developer (mid-level)" },
   },
   {
     period: "2021 — 2025",
     company: "CIPA Participações e Administração",
-    role: { pt: "Desenvolvedor Fullstack Júnior", en: "Junior Fullstack Developer" },
+    role: { pt: "Desenvolvedor Full Stack Júnior", en: "Full Stack Developer (junior)" },
   },
   {
     period: "2021",
@@ -174,18 +174,18 @@ export interface MsnReply {
  */
 const pt = {
   meta: {
-    title: "João Pedro Arruda — Desenvolvedor Fullstack",
+    title: "João Pedro Arruda — Engenheiro de Software Full Stack",
     description:
-      "Desenvolvedor fullstack em São Paulo. Construo produto sob medida — web, sistemas e IA aplicada — para operações que ainda fazem tudo na mão.",
+      "Engenheiro de software full stack. Há 5 anos dentro da operação de uma administradora de 1.300 condomínios, transformando trabalho manual em software em produção: integrações, IA e deploy.",
   },
   skip: "Pular para a área de trabalho",
-  os: { name: "JP XP", edition: "Edição Fullstack" },
+  os: { name: "JP XP", edition: "Edição Full Stack" },
   boot: { skip: "Pular", copyright: "© 2026 João Pedro Arruda" },
   welcome: {
     begin: "Para começar, clique no seu nome de usuário",
     guest: "Visitante",
     owner: "João Pedro",
-    ownerRole: "Desenvolvedor fullstack",
+    ownerRole: "Engenheiro de software",
     password: "Senha",
     hint: "Dica de senha: me mande um e-mail.",
     turnOff: "Desligar o computador",
@@ -309,7 +309,7 @@ const pt = {
     online: "Online",
     offline: "Offline",
     status: "(Online)",
-    personal: "Disponível para projetos",
+    personal: "Aberto a vagas remotas",
     personalHint: "<Digite uma mensagem pessoal>",
     menu: ["Arquivo", "Contatos", "Ações", "Ferramentas", "Ajuda"],
     chatMenu: ["Arquivo", "Editar", "Ações", "Ferramentas", "Ajuda"],
@@ -328,12 +328,16 @@ const pt = {
     tooSoon: "Você não pode chamar a atenção com tanta frequência.",
     input: "Mensagem",
     mailSubject: "Conversa no MSN do portfólio",
-    hello: "oi! :D pode perguntar: projetos, stack, freela...",
+    hello: "oi! :D pode perguntar: projetos, stack, currículo, vagas...",
     nudgeReply: "opa, tô aqui! :O",
     replies: [
       {
+        keys: ["forward deployed", "fde", "descoberta", "stakeholder*", "area de negocio", "areas de negocio"],
+        text: "é o que eu já faço, só sem o nome no crachá: sento com as áreas, entendo como trabalham, integro com o sistema que elas usam (ERP, banco, folha) e coloco no ar ;)",
+      },
+      {
         keys: ["freela*", "orcamento*", "contrat*", "vaga*", "proposta*", "job", "trampo", "servico*", "projeto novo", "preciso de"],
-        text: "bora! me conta o que você precisa e clica em E-mail ali em cima: a conversa chega inteira pra mim (y)",
+        text: "bora! me conta da vaga (ou do projeto) e clica em E-mail ali em cima: a conversa chega inteira pra mim (y)",
       },
       {
         keys: ["projet*", "portfolio", "trabalhos", "fez", "feito"],
@@ -342,11 +346,11 @@ const pt = {
       },
       {
         keys: ["stack", "tecnologia*", "linguage*", "react", "next", "node", "nest", "typescript", "postgres", "banco", "ia"],
-        text: "TypeScript de ponta a ponta: React e Next na frente, Node e Nest atrás, Postgres embaixo. e IA quando resolve de verdade.",
+        text: "TypeScript de ponta a ponta: Angular e React na frente, Node e Nest atrás, Postgres embaixo, filas no Redis do lado. e IA quando resolve de verdade.",
       },
       {
         keys: ["experiencia*", "curriculo", "cv", "carreira", "trajetoria", "empresa*", "cargo", "senior", "pleno", "junior"],
-        text: "fullstack pleno na CIPA desde 2025, júnior lá desde 2021. o currículo completo tá aqui:",
+        text: "5 anos na CIPA, na plataforma de 1.300 condomínios e 130 mil usuários. hoje cuido da descoberta com as áreas, das integrações e dos deploys. o resto tá no currículo:",
         link: { label: "Currículo", app: "cv" },
       },
       {
@@ -355,7 +359,9 @@ const pt = {
       },
       { keys: ["github", "codigo", "repo*"], text: "tá tudo aberto lá:", link: { label: "github.com/7Cass", href: profile.github } },
       { keys: ["linkedin"], text: "me adiciona lá ;)", link: { label: "LinkedIn", href: profile.linkedin } },
-      { keys: ["quem e", "quem eh", "quem voce", "se apresenta", "sobre voce"], text: "João, dev fullstack em São Paulo. construo o software que a operação ainda faz na mão." },
+      { keys: ["quem e", "quem eh", "quem voce", "se apresenta", "sobre voce"], text: "João, engenheiro de software em São Paulo. acho o que a operação ainda faz na mão e entrego o software que substitui." },
+      { keys: ["remoto", "fuso", "horario", "onde mora", "mora onde", "cidade"], text: "São Paulo, remoto desde sempre. UTC-3: mesmo dia de trabalho que os EUA e a tarde da Europa :)" },
+      { keys: ["ingles", "idioma*", "english"], text: "leio e escrevo em inglês todo dia (doc, PR, esse chat em /en). a conversa é intermediária e melhorando :)" },
       { keys: ["jog*", "pinball", "game*"], text: "clica em Jogos aqui em cima ;)", link: { label: "Pinball", app: "pinball" } },
       { keys: ["msn", "orkut", "nostalgia", "saudade*", "fotolog"], text: "saudade dessa época, né? :P" },
       { keys: ["valeu", "vlw", "obrigad*", "brigad*", "agradeco"], text: "imagina! :)" },
@@ -377,7 +383,7 @@ const pt = {
     clock: "Relógio",
   },
   balloon: {
-    title: "Disponível para projetos",
+    title: "Aberto a vagas remotas",
     body: "Clique aqui para me escrever.",
     close: "Fechar",
   },
@@ -414,13 +420,15 @@ const pt = {
     tab: "Geral",
     system: "Sistema:",
     user: "Registrado para:",
-    role: "Desenvolvedor fullstack",
+    role: "Engenheiro de software full stack",
+    where: "São Paulo · remoto",
     since: "Em uso desde",
-    available: "Disponível para projetos",
+    computer: "Computador:",
+    specs: ["Plataforma de 1.300 condomínios", "130 mil usuários, web e mobile", "Processos manuais: de dias para minutos"],
+    available: "Aberto a vagas remotas",
     highlight: ["mão"],
-    manifesto:
-      "Construo o software que sua operação ainda faz na mão — e fico por perto depois que ele sobe.",
-    skills: ["Produto sob medida", "Sistemas", "Integrações", "IA aplicada", "APIs", "Automação"],
+    manifesto: "Sento com quem toca a operação, acho o que ainda é feito na mão e entrego o software que substitui, até a produção.",
+    skills: ["Descoberta", "APIs de ERP e bancos", "IA em produção", "Releases"],
     ok: "OK",
   },
   projects: {
@@ -544,18 +552,18 @@ export type Copy = typeof pt
 
 const en: Copy = {
   meta: {
-    title: "João Pedro Arruda — Fullstack Developer",
+    title: "João Pedro Arruda — Full Stack Software Engineer",
     description:
-      "Fullstack developer in São Paulo. I build custom product — web, systems and applied AI — for operations still running on manual work.",
+      "Full stack software engineer, remote from Brazil (UTC-3). Five years embedded in the operations of a 1,300-condominium property manager, turning manual work into production software: integrations, AI and deploys.",
   },
   skip: "Skip to the desktop",
-  os: { name: "JP XP", edition: "Fullstack Edition" },
+  os: { name: "JP XP", edition: "Full Stack Edition" },
   boot: { skip: "Skip", copyright: "© 2026 João Pedro Arruda" },
   welcome: {
     begin: "To begin, click your user name",
     guest: "Guest",
     owner: "João Pedro",
-    ownerRole: "Fullstack developer",
+    ownerRole: "Software engineer",
     password: "Password",
     hint: "Password hint: send me an e-mail.",
     turnOff: "Turn off computer",
@@ -679,7 +687,7 @@ const en: Copy = {
     online: "Online",
     offline: "Not Online",
     status: "(Online)",
-    personal: "Available for projects",
+    personal: "Open to remote roles",
     personalHint: "<Type a personal message>",
     menu: ["File", "Contacts", "Actions", "Tools", "Help"],
     chatMenu: ["File", "Edit", "Actions", "Tools", "Help"],
@@ -698,12 +706,16 @@ const en: Copy = {
     tooSoon: "You cannot send nudges so often.",
     input: "Message",
     mailSubject: "Chat on the portfolio's MSN",
-    hello: "hi! :D ask away: projects, stack, freelance...",
+    hello: "hi! :D ask away: projects, stack, resume, roles...",
     nudgeReply: "hey, I'm here! :O",
     replies: [
       {
-        keys: ["freelanc*", "quote", "budget", "hire", "hiring", "job*", "contract*", "proposal", "position", "role", "new project", "i need"],
-        text: "let's do it! tell me what you need and click E-mail up there: the whole chat lands in my inbox (y)",
+        keys: ["forward deployed", "fde", "customer facing", "customer-facing", "client facing", "client-facing", "stakeholder*", "discovery", "embedded"],
+        text: "that's pretty much my job already, minus the title: I sit with the business teams, map how they work, integrate with whatever they run (ERP, banks, payroll) and ship it to production ;)",
+      },
+      {
+        keys: ["freelanc*", "quote", "budget", "hire", "hiring", "job*", "contract*", "proposal", "position", "role*", "opening", "new project", "i need"],
+        text: "let's talk! tell me about the role (or the project) and click E-mail up there: the whole chat lands in my inbox (y)",
       },
       {
         keys: ["project*", "portfolio", "work", "built", "made"],
@@ -712,11 +724,11 @@ const en: Copy = {
       },
       {
         keys: ["stack", "tech*", "language*", "react", "next", "node", "nest", "typescript", "postgres", "database", "ai"],
-        text: "TypeScript end to end: React and Next up front, Node and Nest behind, Postgres underneath. and AI when it actually helps.",
+        text: "TypeScript end to end: Angular and React up front, Node and Nest behind, Postgres underneath, Redis queues on the side. and AI when it actually helps.",
       },
       {
         keys: ["experience", "resume", "cv", "career", "company", "senior", "junior", "years"],
-        text: "mid-level fullstack at CIPA since 2025, junior there since 2021. the full resume is here:",
+        text: "5 years at CIPA, on the platform behind 1,300+ condominiums and 130k users. these days I run discovery with the business, integrations and releases. the rest is in my resume:",
         link: { label: "Resume", app: "cv" },
       },
       {
@@ -725,7 +737,9 @@ const en: Copy = {
       },
       { keys: ["github", "code", "repo*"], text: "it's all open over there:", link: { label: "github.com/7Cass", href: profile.github } },
       { keys: ["linkedin"], text: "add me there ;)", link: { label: "LinkedIn", href: profile.linkedin } },
-      { keys: ["who are", "about you", "introduce"], text: "João, fullstack dev in São Paulo. I build the software your operation still does by hand." },
+      { keys: ["who are", "about you", "introduce"], text: "João, software engineer in São Paulo. I find what the operation still does by hand and ship the software that replaces it." },
+      { keys: ["remote", "timezone", "time zone", "utc", "where are you", "where do you live", "located", "based in", "location"], text: "São Paulo, Brazil, fully remote. UTC-3: same working day as the US, plus the European afternoon :)" },
+      { keys: ["english", "speak", "fluent", "fluency"], text: "I read and write English every day (docs, PRs, this chat). speaking is intermediate and getting better :)" },
       { keys: ["game*", "play*", "pinball"], text: "click Games up there ;)", link: { label: "Pinball", app: "pinball" } },
       { keys: ["msn", "nostalgia", "nostalgic", "miss", "orkut"], text: "those were the days, huh? :P" },
       { keys: ["thanks", "thank", "thx", "ty", "cheers"], text: "anytime! :)" },
@@ -747,7 +761,7 @@ const en: Copy = {
     clock: "Clock",
   },
   balloon: {
-    title: "Available for projects",
+    title: "Open to remote roles",
     body: "Click here to write to me.",
     close: "Close",
   },
@@ -784,12 +798,15 @@ const en: Copy = {
     tab: "General",
     system: "System:",
     user: "Registered to:",
-    role: "Fullstack developer",
+    role: "Full stack software engineer",
+    where: "São Paulo, Brazil · remote, UTC-3",
     since: "In use since",
-    available: "Available for projects",
+    computer: "Computer:",
+    specs: ["Platform for 1,300+ condominiums", "130,000+ users, web and mobile", "Manual processes: days to minutes"],
+    available: "Open to remote roles",
     highlight: ["hand"],
-    manifesto: "I build the software your operation still does by hand — and stick around after it ships.",
-    skills: ["Custom product", "Systems", "Integrations", "Applied AI", "APIs", "Automation"],
+    manifesto: "I sit with the people who run the operation, find what's still done by hand and ship the software that replaces it, all the way to production.",
+    skills: ["Discovery", "ERP & bank APIs", "AI in production", "Releases"],
     ok: "OK",
   },
   projects: {

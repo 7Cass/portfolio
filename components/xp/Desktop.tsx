@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react"
-import { copy, locales, type Locale } from "@/data/site"
+import { copy, locales, type Locale, profile } from "@/data/site"
 import { BOOTED_KEY, SESSION_KEY } from "@/lib/themes"
 import { syncBrowserBar } from "@/lib/theme"
 import { APPS } from "./apps/registry"
@@ -215,7 +215,7 @@ export function Desktop({ locale }: { locale: Locale }) {
       <div className="xp-desktop" id="area-de-trabalho" aria-hidden={phase !== "desktop" && hydrated ? true : undefined}>
         <Wallpaper className="xp-wallpaper" />
         <h1 className="sr-only">
-          {locale === "pt" ? "João Pedro Arruda — desenvolvedor fullstack" : "João Pedro Arruda — fullstack developer"}
+          {profile.name} — {t.about.role}
         </h1>
         <DesktopIcons />
         <div className="xp-windows">

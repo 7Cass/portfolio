@@ -197,6 +197,11 @@ janela padrão não piscar antes.
   fixa: sai sempre igual).
 - `Eggs.tsx` — Konami, título da aba, recado no console.
 
+**As boas-vindas entram sozinhas** como Visitante 2,5 s depois do boot, se ninguém
+clicar nem teclar (quem chega pelo link de um recrutador não precisa achar o botão);
+qualquer clique ou tecla antes cancela. Depois de "Fazer logoff" elas esperam o clique,
+como no XP. Sem gesto não há som de entrada (o navegador não deixa).
+
 **O boot** é CSS puro até hidratar, para já correr no HTML do servidor. O script do
 `<head>` (`headScript` em `lib/themes.ts`) marca `booted` no `<html>` quando a aba já
 ligou (`sessionStorage`) ou com movimento reduzido, e `html.booted .xp-boot:not(.is-live)`
@@ -233,7 +238,8 @@ esquema, rode o script. `SWATCH` (`lib/themes.ts`) repete a cor da barra para o
 O Clássico é o escondido: Konami (↑ ↑ ↓ ↓ ← → ← → B A) ou `tema classico` no prompt. O
 destrave fica no `localStorage`.
 
-`app/opengraph-image.tsx` e `app/icon.tsx` repetem as cores do Azul à mão (next/og não
+`lib/og.tsx` (o card social, um por língua: `app/(pt)/opengraph-image.tsx` e
+`app/(en)/en/opengraph-image.tsx`) e `app/icon.tsx` repetem as cores do Azul à mão (next/og não
 lê variável de CSS) e desenham a bandeira com `flagSvg()` de `lib/flag.ts`. **Não carregue
 fonte por `fetch`** neles: o build quebraria offline.
 

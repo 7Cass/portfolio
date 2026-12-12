@@ -38,6 +38,16 @@ export function About({ win }: { win: Win }) {
             <br />
             {a.role}
             <br />
+            {a.where}
+          </dd>
+          <dt>{a.computer}</dt>
+          <dd>
+            {a.specs.map((spec) => (
+              <span key={spec}>
+                {spec}
+                <br />
+              </span>
+            ))}
             {a.since} {profile.since}
           </dd>
         </dl>
