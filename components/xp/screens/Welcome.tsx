@@ -8,6 +8,8 @@ import { Wordmark } from "./Boot"
 
 /** Quanto o "Bem-vindo" fica na tela antes da área de trabalho. */
 const LOADING = 1200
+/** Vindo do boot, sem ninguém mexer, entra como Visitante sozinho depois disto. */
+const AUTO = 2500
 
 type Mode = "idle" | "owner" | "loading"
 
@@ -19,7 +21,18 @@ type Mode = "idle" | "owner" | "loading"
  * senha: qualquer tentativa sacode o campo e mostra a dica, que aponta para o
  * e-mail (e, de quebra, para o Visitante).
  */
-export function Welcome({ locale, onLogin, onTurnOff }: { locale: Locale; onLogin: () => void; onTurnOff: () => void }) {
+export function Welcome({
+  locale,
+  auto = false,
+  onLogin,
+  onTurnOff,
+}: {
+  locale: Locale
+  /** Entrar sozinho como Visitante se ninguém tocar em nada (quem chega pelo link não precisa clicar). */
+  auto?: boolean
+  onLogin: () => void
+  onTurnOff: () => void
+}) {
   const t = copy[locale]
   const w = t.welcome
   const [mode, setMode] = useState<Mode>("idle")
@@ -35,6 +48,21 @@ export function Welcome({ locale, onLogin, onTurnOff }: { locale: Locale; onLogi
   useEffect(() => {
     guest.current?.focus({ preventScroll: true })
   }, [])
+
+  // Entrada automática: qualquer clique ou tecla antes do tempo a cancela.
+  const [waiting, setWaiting] = useState(auto)
+  useEffect(() => {
+    if (!waiting || mode !== "idle") return
+    const stop = () => setWaiting(false)
+    const timer = window.setTimeout(() => setMode("loading"), AUTO)
+    window.addEventListener("pointerdown", stop, true)
+    window.addEventListener("keydown", stop, true)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("pointerdown", stop, true)
+      window.removeEventListener("keydown", stop, true)
+    }
+  }, [waiting, mode])
 
   useEffect(() => {
     if (mode === "owner") field.current?.focus({ preventScroll: true })

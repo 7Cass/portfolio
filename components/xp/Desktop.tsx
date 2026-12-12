@@ -66,6 +66,8 @@ export function Desktop({ locale }: { locale: Locale }) {
   /** Janela → o `z` dela quando pediu atenção; pisca até subir acima disso. */
   const [flashes, setFlashes] = useState<Record<string, number>>({})
   const cascade = useRef(0)
+  /** As boas-vindas vieram do boot (entram sozinhas) ou de um logoff (esperam o clique). */
+  const [fromBoot, setFromBoot] = useState(false)
   /** Janelas abertas agora, para o `open` saber se vai abrir uma nova. */
   const openIds = useRef(new Set<string>())
   useEffect(() => {
@@ -260,9 +262,26 @@ export function Desktop({ locale }: { locale: Locale }) {
         />
       )}
 
-      {phase === "boot" && <Boot locale={locale} live={hydrated} onDone={() => setPhaseState("welcome")} />}
+      {phase === "boot" && (
+        <Boot
+          locale={locale}
+          live={hydrated}
+          onDone={() => {
+            setFromBoot(true)
+            setPhaseState("welcome")
+          }}
+        />
+      )}
       {phase === "welcome" && (
-        <Welcome locale={locale} onLogin={() => setPhase("desktop")} onTurnOff={() => setTurnOff(true)} />
+        <Welcome
+          locale={locale}
+          auto={fromBoot}
+          onLogin={() => {
+            setFromBoot(false)
+            setPhase("desktop")
+          }}
+          onTurnOff={() => setTurnOff(true)}
+        />
       )}
       {phase === "standby" && <Standby onWake={() => setPhaseState("desktop")} />}
       {phase === "off" && <Off locale={locale} onPowerOn={restart} />}
