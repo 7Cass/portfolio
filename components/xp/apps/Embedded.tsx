@@ -34,7 +34,9 @@ interface Game {
 
 export const GAMES = {
   pinball: {
-    src: "https://alula.github.io/SpaceCadetPinball/",
+    // O endereço antigo (alula.github.io/SpaceCadetPinball) agora redireciona para
+    // http://, que o navegador bloqueia dentro de um site https (conteúdo misto).
+    src: "https://pinball.alula.me/",
     title: (t) => t.apps.spaceCadet,
     crop: { w: 600, h: 440, x: 10, y: 30 },
   },

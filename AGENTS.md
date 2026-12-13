@@ -95,7 +95,8 @@ janela padrão não piscar antes.
     → Propriedades).
   - **Lixeira** — as versões antigas, cada uma um link para o branch.
   - **Os jogos do XP por iframe** (`Embedded.tsx`): Pinball (`pinball`, a versão
-    WebAssembly de `alula.github.io/SpaceCadetPinball`), Campo Minado (`mines`, o do
+    WebAssembly de `pinball.alula.me`; o endereço antigo no GitHub Pages redireciona
+    para `http://` e o navegador bloqueia num site `https`), Campo Minado (`mines`, o do
     98.js) e Paciência (`solitaire`, o Klondike do `0xe1f.github.io`). Nada desses
     jogos mora aqui; o iframe só existe com a janela aberta (o jogo só baixa quando
     alguém abre). O Pinball é recortado (`crop`) para esconder a moldura da página de
