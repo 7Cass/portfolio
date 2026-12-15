@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next"
 import { copy, locales, type Locale } from "@/data/site"
 import { headScript } from "@/lib/themes"
 import "@/app/globals.css"
@@ -28,6 +29,7 @@ export function Shell({ locale, children }: { locale: Locale; children: React.Re
           {copy[locale].skip}
         </a>
         {children}
+        <Analytics />
       </body>
     </html>
   )
